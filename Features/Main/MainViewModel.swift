@@ -6,7 +6,7 @@ final class MainViewModel {
     var runToDelete: RunModel?
     
     private let repository: RunRepository
-        
+    
     init(repository: RunRepository) {
         self.repository = repository
     }
@@ -34,13 +34,13 @@ final class MainViewModel {
     }
     
     var weeklyTotalDistanceString: String {
-        let temporaryMockDistancePerRun = 5.0
-        let totalKm = Double(weeklyRuns.count) * temporaryMockDistancePerRun
+        let totalKm = Double(weeklyRuns.count)
         
         // Когда появится GPS, эта логика заменится на реальную:
         // let totalKm = weeklyRuns.reduce(0.0) { $0 + ($1.distance ?? 0.0) }
         
-        return String(format: "%.1f km", totalKm)
+        //        return String(format: "%.1f km", totalKm)
+        return "_"
     }
     
     var chartData: [(id: Date, dayName: String, distance: Double)] {
@@ -54,15 +54,10 @@ final class MainViewModel {
                 // Фильтруем пробежки текущей недели, совершенные в этот конкретный день
                 let runsInThisDay = weeklyRuns.filter { calendar.isDate($0.startDate, inSameDayAs: date)  }
                 
-                var dayDistance = 0.0
+                let dayDistance = 0.0
                 
-                if !runsInThisDay.isEmpty {
-                    // Пока нет GPS: даем по 4.5 км за каждую реальную тренировку в этот день календаря
-                    dayDistance = Double(runsInThisDay.count) * 1.3
-                    
-                    // Когда появится GPS:
-                    // dayDistance = runsInThisDay.reduce(0.0) { $0 + ($1.distance ?? 0.0) }
-                }
+                // Когда появится GPS:
+                // dayDistance = runsInThisDay.reduce(0.0) { $0 + ($1.distance ?? 0.0) }
                 
                 result.append((id: date, dayName: currentDayLabel, distance: dayDistance))
             }
