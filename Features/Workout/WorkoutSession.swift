@@ -20,6 +20,14 @@ struct WorkoutSession: Codable {
         pausedAt = now
     }
     
+    mutating func togglePause(at now: Date = .now) {
+        if pausedAt == nil {
+            pause(at: now)
+        } else {
+            resume(at: now)
+        }
+    }
+    
     mutating func resume(at now: Date = .now) {
         guard let pausedAt else { return }
         totalPausedDuration += now.timeIntervalSince(pausedAt)

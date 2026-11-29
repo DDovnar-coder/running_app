@@ -50,6 +50,7 @@ final class AppContainer {
     private let userDefaults: UserDefaults
     private let workoutStore: WorkoutSessionStore
     private let healthStore: HealthService
+    private let workoutService: WorkoutService
     
     let router: AppRouter
     
@@ -62,6 +63,11 @@ final class AppContainer {
         self.workoutStore = WorkoutSessionStore(defaults: defaults)
         self.router = AppRouter(defaults: defaults)
         self.healthStore = HealthKitService()
+        self.workoutService = WorkoutService(
+            store: workoutStore,
+            liveActivityManager: liveActivityManager,
+            defaults: defaults
+        )
     }
     
     func makeMainViewModel() -> MainViewModel {
@@ -77,7 +83,7 @@ final class AppContainer {
     }
     
     func makeActiveWorkoutViewModel() -> ActiveWorkoutViewModel {
-        ActiveWorkoutViewModel(repository: runRepository, defaults: userDefaults, liveActivityManager: liveActivityManager, store: workoutStore)
+        ActiveWorkoutViewModel(repository: runRepository, defaults: userDefaults, liveActivityManager: liveActivityManager, store: workoutStore, workoutService: workoutService)
         
     }
     

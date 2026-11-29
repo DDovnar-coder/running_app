@@ -5,6 +5,7 @@ final class ActiveWorkoutViewModel {
     private let workoutTimer = WorkoutTimer()
     private let repository: RunRepository
     private let defaults: UserDefaults
+    private let workoutService: WorkoutService
     
     private let liveActivityManager: LiveActivityManager
     private var lastLiveActivityUpdate: Date?
@@ -13,14 +14,21 @@ final class ActiveWorkoutViewModel {
     private let store: WorkoutSessionStore
     
     var isPaused: Bool {
-         session?.pausedAt != nil
+        session?.pausedAt != nil
     }
     
-    init(repository: RunRepository, defaults: UserDefaults, liveActivityManager: LiveActivityManager, store: WorkoutSessionStore) {
+    init(
+        repository: RunRepository,
+        defaults: UserDefaults,
+        liveActivityManager: LiveActivityManager,
+        store: WorkoutSessionStore,
+        workoutService: WorkoutService
+    ) {
         self.repository = repository
         self.defaults = defaults
         self.liveActivityManager = liveActivityManager
         self.store = store
+        self.workoutService = workoutService
         
         workoutTimer.onTick = { [weak self] in
             self?.updateLiveActivityIfNeeded()
@@ -44,17 +52,15 @@ final class ActiveWorkoutViewModel {
     }
     
     func togglePause() {
+        session?.togglePause()
+        
         if isPaused {
-            session?.resume()
             workoutTimer.start()
         } else {
-            session?.pause()
             workoutTimer.stop()
         }
         
         if let session { store.save(session) }
-        
-        updateLiveActivity()
     }
     
     // Сохраняет забег и останавливает таймер.
@@ -76,7 +82,7 @@ final class ActiveWorkoutViewModel {
             start()
         }
     }
-
+    
     private func restore(_ saved: WorkoutSession) {
         session = saved
         if !isPaused { workoutTimer.start() }
@@ -85,36 +91,9 @@ final class ActiveWorkoutViewModel {
     
     // MARK: - Приватное
     
-    private func countCalories() -> Double {
-        let weightKg = defaults.double(forKey: UserDefaultsKeys.userWeight)
-            
-        guard weightKg > 0 else { return 0 }
-        
-        let calories = calculateCalories(duration: session?.elapsed() ?? 0, weightKg: weightKg)
-        
-        return calories
-    }
-    
     private func updateLiveActivityIfNeeded() {
-        let now = Date()
-        
-        if let lastUpdate = lastLiveActivityUpdate,
-           now.timeIntervalSince(lastUpdate) < 15 {
-            return
-        }
-        
-        lastLiveActivityUpdate = now
-        updateLiveActivity()
-    }
-    
-    private func updateLiveActivity() {
         guard let session else { return }
-        liveActivityManager.updateWorkout(
-            session: session,
-            distance: 0.0,
-            pace: "--:--",
-            kcal: Int(countCalories().rounded())
-        )
+        workoutService.updateLiveActivity(for: session)
     }
     
     private func saveRun() -> UUID? {
@@ -123,7 +102,7 @@ final class ActiveWorkoutViewModel {
         let run = RunModel(
             startDate: session.startTime,
             duration: session.elapsed(),
-            calories: Int(countCalories().rounded())
+            calories: Int(workoutService.calories(for: session).rounded())
         )
         
         do {
