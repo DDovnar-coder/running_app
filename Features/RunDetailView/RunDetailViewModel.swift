@@ -7,10 +7,7 @@ final class RunDetailViewModel {
     private let runID: UUID
     
     var isEditing = false
-    var currentStep = 0
-    var hasRated = false
-    var selectedChips: Set<RunChip> = []
-    var ownThought = ""
+    var draft: RunFeedbackDraft = RunFeedbackDraft()
     
     init(runRepository: RunRepository, runID: UUID) {
         self.runRepository = runRepository
@@ -35,12 +32,7 @@ final class RunDetailViewModel {
     func startEditing() {
         guard let run else { return }
         
-        hasRated = run.comfort != nil
-        currentStep = savedStep
-        
-        selectedChips = Set(run.chips.compactMap(RunChip.init(rawValue:)))
-
-        ownThought = run.note ?? ""
+        draft = RunFeedbackDraft(comfort: run.comfort, chipKeys: run.chips, note: run.note)
 
         isEditing = true
     }
@@ -50,29 +42,16 @@ final class RunDetailViewModel {
     }
     
     func save() {
-        let comfort: Int? = hasRated ? currentStep + 1 : nil
-        
-        let chips: [String] = RunChip.allCases
-            .filter { selectedChips.contains($0) }
-            .map(\.rawValue)
-        
-        let trimmedNote = ownThought.trimmingCharacters(in: .whitespacesAndNewlines)
-        let note: String? = trimmedNote.isEmpty ? nil : trimmedNote
-        
         do {
-            try runRepository.update(id: runID, comfort: comfort, note: note, chips: chips)
+            try runRepository.update(
+                id: runID,
+                comfort: draft.comfort,
+                note: draft.note,
+                chips: draft.selectedChipKeys)
             fetchRun()
             isEditing = false
         } catch {
             print("Failed to save run: \(error)")
-        }
-    }
-    
-    func toggle(_ chip: RunChip) {
-        if selectedChips.contains(chip) {
-            selectedChips.remove(chip)
-        } else {
-            selectedChips.insert(chip)
         }
     }
     
