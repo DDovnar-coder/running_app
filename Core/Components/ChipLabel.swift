@@ -36,7 +36,7 @@ struct ChipLabel: View {
     private var backgroundColor: Color {
         switch style {
         case .selected:   return Color(hex: "E2F5E9")
-        case .unselected: return .white
+        case .unselected: return Color.cardBackground
         case .archival:   return Color(hex: "E4F4EB")
         }
     }

@@ -72,7 +72,7 @@ struct WeeklyStatsCardView: View {
             .frame( height: 85)
         }
         .padding()
-        .background(.white)
+        .background(Color.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }

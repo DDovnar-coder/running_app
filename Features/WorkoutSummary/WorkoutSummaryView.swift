@@ -123,7 +123,7 @@ struct WorkoutSummaryView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .padding()
-        .background(Color(hex: "F5F8F6"))
+        .background(Color.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear { viewModel.saveRating() }
         .task { viewModel.load() }

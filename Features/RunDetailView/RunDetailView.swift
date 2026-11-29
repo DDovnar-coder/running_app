@@ -56,7 +56,7 @@ struct RunDetailView: View {
         .contentShape(Rectangle())
         .onTapGesture { isNoteFocused = false }
         .padding()
-        .background(Color(hex: "F5F8F6"))
+        .background(Color.appBackground)
         
         
         .task {

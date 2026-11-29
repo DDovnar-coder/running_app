@@ -6,7 +6,7 @@ struct NoteField: View {
     
     var body: some View {
         NoteCard(isHighlighted: isNoteFocused) {
-            TextField("workoutSummaryView.note.placeholder", text: $ownThought,prompt: Text("workoutSummaryView.note.placeholder").foregroundStyle(Color(hex: "89938D")), axis: .vertical)
+            TextField("workoutSummaryView.note.placeholder", text: $ownThought,prompt: Text("workoutSummaryView.note.placeholder").foregroundStyle(Color.textSecondary), axis: .vertical)
                 .lineLimit(1...4)
                 .fixedSize(horizontal: false, vertical: true)
                 .font(.subheadline)
