@@ -82,7 +82,7 @@ struct WorkoutSummaryView: View {
                             Text("workoutSummaryView.save.workout")
                                 .frame(maxWidth: .infinity)
                         }
-                        .tint(Color(hex: "35C866"))
+                        .tint(Color.success)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         

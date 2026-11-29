@@ -23,7 +23,7 @@ struct NoteCard<Content: View>: View {
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(
-                    isHighlighted ? Color.blue : Color.textSecondary.opacity(0.4),
+                    isHighlighted ? Color.accentColor : Color.textSecondary.opacity(0.4),
                     lineWidth: 1.0
                 )
         )

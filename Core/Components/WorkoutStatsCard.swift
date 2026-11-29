@@ -45,7 +45,7 @@ struct WorkoutStatsCard: View {
                     Text("-")
                         .font(.title2)
                         .fontWeight(.semibold)
-                        .foregroundStyle(Color(hex: "202023"))
+                        .foregroundStyle(Color.textPrimary)
                     
                     Text("мин/км")
                         .font(.caption)

@@ -20,7 +20,7 @@ struct GenderInputCard: View {
             .pickerStyle(.segmented)
         }
         .padding(15)
-        .background(Color(white: 0.95))
+        .background(Color.cardBackground)
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
     }
