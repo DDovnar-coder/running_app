@@ -1,7 +1,4 @@
 import SwiftUI
-import SwiftData
-
-import SwiftUI
 
 struct MainView: View {
     @State private var viewModel: MainViewModel
@@ -113,7 +110,7 @@ struct MainView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, 20)
-        .background(Color(hex: "F5F8F6"))
+        .background(Color.appBackground)
         .onAppear { viewModel.loadRuns() }
     }
 }

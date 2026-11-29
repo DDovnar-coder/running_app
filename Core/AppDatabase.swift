@@ -4,9 +4,9 @@ import GRDB
 struct AppDatabase {
     let dbQueue: DatabaseQueue
     
-    init(dbQueue: DatabaseQueue) {
+    init(dbQueue: DatabaseQueue) throws {
         self.dbQueue = dbQueue
-        try? migrator.migrate(dbQueue)
+        try migrator.migrate(dbQueue)
     }
     
     private var migrator: DatabaseMigrator {
@@ -40,6 +40,8 @@ struct AppDatabase {
             }
         }
         
+        
+        
         return migrator
     }
 }
@@ -57,7 +59,7 @@ extension AppDatabase {
         
         let dbQueue = try! DatabaseQueue(path: dbURL.path)
         
-        return AppDatabase(dbQueue: dbQueue)
+        return try! AppDatabase(dbQueue: dbQueue)
         
     }
     

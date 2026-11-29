@@ -56,7 +56,7 @@ struct RunDetailView: View {
         .contentShape(Rectangle())
         .onTapGesture { isNoteFocused = false }
         .padding()
-        .background(Color(hex: "F5F8F6"))
+        .background(Color.appBackground)
         
         
         .task {
@@ -68,8 +68,8 @@ struct RunDetailView: View {
     private func sliderSection(run: RunModel) -> some View {
         if viewModel.isEditing {
             ComfortSlider(
-                currentStep: $viewModel.currentStep,
-                hasRated: $viewModel.hasRated
+                currentStep: $viewModel.draft.currentStep,
+                hasRated: $viewModel.draft.hasRated
             )
         } else if run.comfort != nil {
             ComfortSlider(
@@ -87,9 +87,9 @@ struct RunDetailView: View {
                 ForEach(RunChip.allCases) { chip in
                     ChipView(
                         title: chip.title,
-                        isSelected: viewModel.selectedChips.contains(chip),
+                        isSelected: viewModel.draft.isSelected(chip),
                         action: {
-                            viewModel.toggle(chip)
+                            viewModel.draft.toggle(chip)
                         }
                     )
                 }
@@ -107,7 +107,7 @@ struct RunDetailView: View {
     private var noteSection: some View {
         if viewModel.isEditing {
             NoteField(
-                ownThought: $viewModel.ownThought,
+                ownThought: $viewModel.draft.ownThought,
                 isNoteFocused: $isNoteFocused,
             )
         } else if let note = viewModel.run?.note {

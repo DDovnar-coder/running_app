@@ -20,9 +20,9 @@ struct ActiveWorkoutView: View {
             }
             
             HStack(spacing: 0) {
-                MetricStat(value: "2.14", unit: "km", label: "activeWorkout.distance")
+                MetricStat(value: "-", unit: "-", label: "activeWorkout.distance")
                 Divider().frame(height: 34)
-                MetricStat(value: "6:47", unit: "/km", label: "activeWorkout.pace")
+                MetricStat(value: "-", unit: "-", label: "activeWorkout.pace")
             }
             .padding(.top, 40)
             

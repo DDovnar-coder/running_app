@@ -16,17 +16,17 @@ struct StatItem: View {
             
             Text(title)
                 .font(.subheadline)
-                .foregroundStyle(Color(hex: "8491A7"))
+                .foregroundStyle(Color.textSecondary)
             
             Text(value)
                 .font(.system(size: 32, weight: .bold))
-                .foregroundStyle(Color(hex: "101828"))
+                .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding()
-        .background(Color.white)
+        .background(Color.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 }

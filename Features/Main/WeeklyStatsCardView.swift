@@ -40,7 +40,7 @@ struct WeeklyStatsCardView: View {
                         yStart: .value("Start", 0),
                         yEnd: .value("Max", maxChartDistance)
                     )
-                    .foregroundStyle(Color.blue.opacity(0.08))
+                    .foregroundStyle(Color.accentColor.opacity(0.08))
                     .cornerRadius(6)
 
                     // Синий прогресс — заполняется снизу вверх
@@ -53,7 +53,7 @@ struct WeeklyStatsCardView: View {
                                 min(item.distance, maxChartDistance)
                             )
                         )
-                        .foregroundStyle(Color.blue)
+                        .foregroundStyle(Color.accentColor)
                         .cornerRadius(6)
                     }
                 }
@@ -72,7 +72,7 @@ struct WeeklyStatsCardView: View {
             .frame( height: 85)
         }
         .padding()
-        .background(.white)
+        .background(Color.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }

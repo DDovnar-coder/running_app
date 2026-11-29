@@ -4,15 +4,11 @@ import SwiftUI
 final class WorkoutSummaryViewModel {
     private(set) var run: RunModel?
     private(set) var isDeleted = false
-
-    var currentStep = 0
-    var hasRated = false
-    var ownThought = ""
     
-    private var selectedChips: Set<RunChip> = []
-
     private let repository: RunRepository
     private let runID: UUID
+    
+    var draft: RunFeedbackDraft = RunFeedbackDraft()
 
     init(repository: RunRepository, runID: UUID) {
         self.repository = repository
@@ -29,19 +25,7 @@ final class WorkoutSummaryViewModel {
         return "\(start) — \(end)"
     }
 
-    func isSelected(_ chip: RunChip) -> Bool {
-        selectedChips.contains(chip)
-    }
-
     // MARK: - Действия
-
-    func toggle(_ chip: RunChip) {
-        if selectedChips.contains(chip) {
-            selectedChips.remove(chip)
-        } else {
-            selectedChips.insert(chip)
-        }
-    }
 
     func load() {
         do {
@@ -56,9 +40,9 @@ final class WorkoutSummaryViewModel {
         do {
             try repository.update(
                 id: runID,
-                comfort: hasRated ? currentStep + 1 : nil,
-                note: note,
-                chips: selectedChipKeys
+                comfort: draft.comfort,
+                note: draft.note,
+                chips: draft.selectedChipKeys
             )
         } catch {
             print("update failed:", error)
@@ -75,16 +59,5 @@ final class WorkoutSummaryViewModel {
             print("delete failed:", error)
             return false
         }
-    }
-
-    // MARK: - Приватное
-
-    private var selectedChipKeys: [String] {
-        RunChip.allCases.filter { selectedChips.contains($0) }.map(\.rawValue)
-    }
-
-    private var note: String? {
-        let trimmed = ownThought.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
     }
 }

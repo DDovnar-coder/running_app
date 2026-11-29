@@ -27,24 +27,24 @@ struct ChipLabel: View {
     
     private var textColor: Color {
         switch style {
-        case .selected:   return Color(hex: "1A5333")
-        case .unselected: return Color(hex: "4A4A4A")
-        case .archival:   return Color(hex: "39865A")
+        case .selected:   return Color.chipSelectedText
+        case .unselected: return Color.chipUnselectedText
+        case .archival:   return Color.chipArchivalText
         }
     }
     
     private var backgroundColor: Color {
         switch style {
-        case .selected:   return Color(hex: "E2F5E9")
-        case .unselected: return .white
-        case .archival:   return Color(hex: "E4F4EB")
+        case .selected:   return Color.chipSelectedBackground
+        case .unselected: return Color.cardBackground
+        case .archival:   return Color.chipArchivalBackground
         }
     }
     
     private var borderColor: Color? {
         switch style {
-        case .selected:   return Color(hex: "A3E2BD")
-        case .unselected: return Color(hex: "E6E6E6")
+        case .selected:   return Color.chipSelectedBorder
+        case .unselected: return Color.chipUnselectedBorder
         case .archival:   return nil
         }
     }

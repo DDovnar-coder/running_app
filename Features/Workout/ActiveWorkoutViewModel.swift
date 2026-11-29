@@ -84,8 +84,9 @@ final class ActiveWorkoutViewModel {
     // MARK: - Приватное
     
     private func countCalories() -> Double {
-        let weightString = defaults.string(forKey: "user_weight") ?? ""
-        let weightKg = Double(weightString) ?? 0
+        let weightKg = defaults.double(forKey: UserDefaultsKeys.userWeight)
+            
+        guard weightKg > 0 else { return 0 }
         
         let calories = calculateCalories(duration: session?.elapsed() ?? 0, weightKg: weightKg)
         
@@ -113,22 +114,24 @@ final class ActiveWorkoutViewModel {
             kcal: Int(countCalories().rounded())
         )
     }
-  
-    func restoreIfNeeded() {
-        guard session == nil, let saved = store.load() else { return }
-        session = saved
-        if !isPaused { workoutTimer.start() }
-        liveActivityManager.restoreOrStart(session: saved)
-    }
     
     private func saveRun() -> UUID? {
         guard let session else { return nil }
+        
         let run = RunModel(
             startDate: session.startTime,
             duration: session.elapsed(),
             calories: Int(countCalories().rounded())
         )
-        try? repository.save(run)
-        return run.id
+        
+        do {
+            try repository.save(run)
+            
+            return run.id
+        } catch {
+            print("Ошибка сохранения записи: \(error)")
+        }
+        
+        return nil
     }
 }

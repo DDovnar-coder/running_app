@@ -28,7 +28,7 @@ struct InputCard: View {
                         .foregroundStyle(
                             errorMessage != nil
                             ? .red
-                            : (isFocused.wrappedValue == field ? Color(hex: "0A84FF") : Color.gray)
+                            : (isFocused.wrappedValue == field ? Color.accentColor : Color.gray)
                         ),
                     alignment: .bottom
                 )
@@ -41,7 +41,7 @@ struct InputCard: View {
             
         }
         .padding(15)
-        .background(Color(white: 0.95))
+        .background(Color.cardBackground)
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
         .frame(maxWidth: .infinity, alignment: .leading)

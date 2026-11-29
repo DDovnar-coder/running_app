@@ -11,11 +11,11 @@ struct ComfortSlider: View {
        GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(Color(hex: "E9F0EB"))
+                    .fill(Color.sliderTrack)
                     .frame(height: 44)
                     .overlay(
                         Capsule()
-                              .stroke(Color(hex: "C4C8C5"), lineWidth: 2)
+                              .stroke(Color.sliderStroke, lineWidth: 2)
                     )
                 
                 HStack(spacing: 0) {
@@ -23,7 +23,7 @@ struct ComfortSlider: View {
                         Text(stepLabels[index])
                             .font(.system(.subheadline, design: .rounded))
                             .fontWeight(.medium)
-                            .foregroundColor(currentStep == index ? .clear : Color(hex: "78847C"))
+                            .foregroundColor(currentStep == index ? .clear : Color.textSecondary)
                             .frame(width: geometry.size.width / CGFloat(totalSteps), height: 44)
                     }
                 }
@@ -40,7 +40,7 @@ struct ComfortSlider: View {
                 .frame(width: stepWidth - 4, height: 40)
                 .background(
                     Capsule()
-                        .fill(Color(hex: "35C866"))
+                        .fill(Color.success)
                 )
                 .padding(.leading, 2)
                 .offset(x: CGFloat(currentStep) * stepWidth)
@@ -61,7 +61,7 @@ struct ComfortSlider: View {
             )
         }
         .frame(height: 44)
-        .allowsTightening(isInteractive)
+        .allowsHitTesting(isInteractive)
     }
     
     private func triggerHapticFeedback() {

@@ -18,12 +18,12 @@ struct NoteCard<Content: View>: View {
             content
         }
         .padding()
-        .background(.white)
+        .background(Color.cardBackground)
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(
-                    isHighlighted ? Color.blue : Color(hex: "89938D").opacity(0.4),
+                    isHighlighted ? Color.accentColor : Color.textSecondary.opacity(0.4),
                     lineWidth: 1.0
                 )
         )

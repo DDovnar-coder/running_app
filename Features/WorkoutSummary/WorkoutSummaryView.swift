@@ -58,7 +58,7 @@ struct WorkoutSummaryView: View {
                             .foregroundColor(.gray)
                         }
                         
-                        ComfortSlider(currentStep: $viewModel.currentStep, hasRated: $viewModel.hasRated)
+                        ComfortSlider(currentStep: $viewModel.draft.currentStep, hasRated: $viewModel.draft.hasRated)
                         
                         Text("workoutSummaryView.user-feedback")
                             .font(.body)
@@ -67,13 +67,13 @@ struct WorkoutSummaryView: View {
                             ForEach(RunChip.allCases) { chip in
                                 ChipView(
                                     title: chip.title,
-                                    isSelected: viewModel.isSelected(chip),
-                                    action: { viewModel.toggle(chip) }
+                                    isSelected: viewModel.draft.isSelected(chip),
+                                    action: { viewModel.draft.toggle(chip) }
                                 )
                             }
                         }
                         
-                        NoteField(ownThought: $viewModel.ownThought, isNoteFocused: $isNoteFocused)
+                        NoteField(ownThought: $viewModel.draft.ownThought, isNoteFocused: $isNoteFocused)
                         
                         Button(action: {
                             viewModel.saveRating()
@@ -82,7 +82,7 @@ struct WorkoutSummaryView: View {
                             Text("workoutSummaryView.save.workout")
                                 .frame(maxWidth: .infinity)
                         }
-                        .tint(Color(hex: "35C866"))
+                        .tint(Color.success)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         
@@ -123,7 +123,7 @@ struct WorkoutSummaryView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .padding()
-        .background(Color(hex: "F5F8F6"))
+        .background(Color.appBackground)
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear { viewModel.saveRating() }
         .task { viewModel.load() }

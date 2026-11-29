@@ -6,7 +6,7 @@ struct NoteField: View {
     
     var body: some View {
         NoteCard(isHighlighted: isNoteFocused) {
-            TextField("workoutSummaryView.note.placeholder", text: $ownThought,prompt: Text("workoutSummaryView.note.placeholder").foregroundStyle(Color(hex: "89938D")), axis: .vertical)
+            TextField("workoutSummaryView.note.placeholder", text: $ownThought,prompt: Text("workoutSummaryView.note.placeholder").foregroundStyle(Color.textSecondary), axis: .vertical)
                 .lineLimit(1...4)
                 .fixedSize(horizontal: false, vertical: true)
                 .font(.subheadline)
@@ -15,7 +15,7 @@ struct NoteField: View {
                     GeometryReader { geo in
                         Rectangle()
                             .frame(height: 1.0)
-                            .foregroundStyle(isNoteFocused ? Color.blue : Color.clear)
+                            .foregroundStyle(isNoteFocused ? Color.accentColor : Color.clear)
                             .position(x: geo.size.width / 2, y: geo.size.height)
                     }
                 )
