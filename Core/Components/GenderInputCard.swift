@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct GenderInputCard: View {
-    @Binding var gender: String
+    @Binding var gender: BiologicalSex?
     
     var body: some View {
         VStack(alignment: .leading) {

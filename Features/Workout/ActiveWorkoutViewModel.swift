@@ -84,8 +84,9 @@ final class ActiveWorkoutViewModel {
     // MARK: - Приватное
     
     private func countCalories() -> Double {
-        let weightString = defaults.string(forKey: "user_weight") ?? ""
-        let weightKg = Double(weightString) ?? 0
+        let weightKg = defaults.double(forKey: UserDefaultsKeys.userWeight)
+            
+        guard weightKg > 0 else { return 0 }
         
         let calories = calculateCalories(duration: session?.elapsed() ?? 0, weightKg: weightKg)
         

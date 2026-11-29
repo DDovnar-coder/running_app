@@ -7,7 +7,7 @@ final class AppRouter {
     
     var phase: AppPhase {
         didSet {
-            defaults.set(phase.rawValue, forKey: "appPhase")
+            defaults.set(phase.rawValue, forKey: UserDefaultsKeys.appPhase)
         }
     }
     
@@ -16,7 +16,7 @@ final class AppRouter {
     init(defaults: UserDefaults) {
         self.defaults = defaults
         
-        if let raw = UserDefaults.standard.string(forKey: "appPhase"),
+        if let raw = defaults.string(forKey: UserDefaultsKeys.appPhase),
            let saved = AppPhase(rawValue: raw) {
             phase = saved
         } else {

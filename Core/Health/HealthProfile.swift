@@ -5,7 +5,7 @@ struct HealthProfile {
     let biologicalSex: BiologicalSex?
 }
 
-enum BiologicalSex {
+enum BiologicalSex: String {
     case male
     case female
     case other

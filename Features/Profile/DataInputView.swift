@@ -30,7 +30,6 @@ struct DataInputView: View {
                         Text(error)
                             .font(.footnote)
                             .foregroundStyle(.red)
-//                            .padding(.top, 5)
                     }
                     
                     VStack(alignment: .leading, spacing: 20) {

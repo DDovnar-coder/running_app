@@ -1,11 +1,14 @@
 import SwiftUI
 
+@MainActor
 @Observable
 final class DataInputViewModel {
     var age = ""
     var height = ""
     var weight = ""
-    var gender = ""
+    
+    var gender: BiologicalSex?
+    
     var didAttemptSave = false
     
     let mode: DataInputMode
@@ -18,15 +21,28 @@ final class DataInputViewModel {
     private var didLoadHealthData = false
     
     
-    init(mode: DataInputMode, defaults: UserDefaults, healthService: HealthService) {
+    init(
+        mode: DataInputMode,
+        defaults: UserDefaults,
+        healthService: HealthService
+    ) {
+        
         self.mode = mode
         self.defaults = defaults
         self.healthService = healthService
         
-        age = defaults.string(forKey: "user_age") ?? ""
-        height = defaults.string(forKey: "user_height") ?? ""
-        weight = defaults.string(forKey: "user_weight") ?? ""
-        gender = defaults.string(forKey: "user_gender") ?? ""
+        age = defaults.object(forKey: UserDefaultsKeys.userAge)
+            .map { String(describing: $0) } ?? ""
+        
+        height = defaults.object(forKey: UserDefaultsKeys.userHeight)
+            .map { String(describing: $0) } ?? ""
+        
+        weight = defaults.object(forKey: UserDefaultsKeys.userWeight)
+            .map { String(describing: $0) } ?? ""
+        
+        gender = defaults.string(forKey: UserDefaultsKeys.userGender)
+            .flatMap(BiologicalSex.init(rawValue:))
+        
     }
     
     private func numberError(_ text: String, max: Int, key: String) -> LocalizedStringKey? {
@@ -41,7 +57,7 @@ final class DataInputViewModel {
     var weightError: LocalizedStringKey? { numberError(weight, max: 300, key: "datainput.weight.error") }
     
     var genderError: String? {
-        guard gender == "male" || gender == "female" else {
+        guard gender == .male || gender == .female else {
             return NSLocalizedString("datainput.gender.error", comment: "")
         }
         return nil
@@ -58,16 +74,23 @@ final class DataInputViewModel {
         return nil
     }
     
-    /// Возвращает true, если сохранение прошло и можно уходить с экрана
     func save() -> Bool {
-        guard isFormValid else {
+        guard isFormValid,
+              let ageValue = Int(age),
+              let heightValue = Int(height),
+              let weightValue = Int(weight),
+              let gender else {
+            
             didAttemptSave = true
             return false
         }
-        defaults.set(age, forKey: "user_age")
-        defaults.set(height, forKey: "user_height")
-        defaults.set(weight, forKey: "user_weight")
-        defaults.set(gender, forKey: "user_gender")
+        
+        defaults.set(ageValue, forKey: UserDefaultsKeys.userAge)
+        defaults.set(heightValue, forKey: UserDefaultsKeys.userHeight)
+        defaults.set(weightValue, forKey: UserDefaultsKeys.userWeight)
+        
+        defaults.set(gender.rawValue, forKey: UserDefaultsKeys.userGender)
+        
         return true
     }
     
@@ -102,12 +125,12 @@ final class DataInputViewModel {
                 weight = String(Int(value))
             }
             
-            if gender.isEmpty, let value = profile.biologicalSex {
+            if gender == nil, let value = profile.biologicalSex {
                 switch value {
                 case .male:
-                    gender = "male"
+                    gender = .male
                 case .female:
-                    gender = "female"
+                    gender = .female
                 case .other:
                     break
                 }
