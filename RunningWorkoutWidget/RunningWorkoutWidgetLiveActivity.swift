@@ -11,7 +11,7 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     
-                    Text(context.attributes.startTime, style: .timer)
+                    WorkoutTimerText(state: context.state)
                         .font(.title)
                         .bold()
                         .foregroundStyle(.blue)
@@ -39,7 +39,7 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         .padding(.leading, 8)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(context.attributes.startTime, style: .timer)
+                    WorkoutTimerText(state: context.state)
                         .font(.title3)
                         .foregroundStyle(.blue)
                         .frame(width: 45, alignment: .trailing)
@@ -60,13 +60,25 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
             } compactLeading: {
                 Image(systemName: "figure.run")
             } compactTrailing: {
-                Text(timerInterval: context.attributes.startTime...Date.distantFuture, countsDown: false)
+                WorkoutTimerText(state: context.state)
                     .monospacedDigit()
                     .frame(width: 45, alignment: .trailing)
                     .foregroundStyle(.blue)
             } minimal: {
                 Image(systemName: "figure.run")
             }
+        }
+    }
+}
+
+struct WorkoutTimerText: View {
+    let state: RunningAttributes.ContentState
+
+    var body: some View {
+        if let frozen = state.frozenElapsed {
+            Text(Duration.seconds(frozen).formatted())
+        } else {
+            Text(state.timerStart, style: .timer)
         }
     }
 }

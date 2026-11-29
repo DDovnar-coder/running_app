@@ -53,6 +53,8 @@ final class ActiveWorkoutViewModel {
         }
         
         if let session { store.save(session) }
+        
+        updateLiveActivity()
     }
     
     // Сохраняет забег и останавливает таймер.
