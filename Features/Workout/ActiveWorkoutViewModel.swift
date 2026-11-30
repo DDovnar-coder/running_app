@@ -54,13 +54,25 @@ final class ActiveWorkoutViewModel {
     func togglePause() {
         session = workoutService.togglePause()
 
+        syncTimerWithSession()
+    }
+    
+    func refresh() {
+        guard session != nil else { return }
+        
+        session = workoutService.currentSession()
+        
+        syncTimerWithSession()
+    }
+    
+    private func syncTimerWithSession() {
         if isPaused {
             workoutTimer.stop()
         } else {
             workoutTimer.start()
         }
     }
-    
+
     // Сохраняет забег и останавливает таймер.
     // Возвращает id сохранённого забега, чтобы View могла открыть итоги.
     func finish() -> UUID? {
@@ -83,7 +95,7 @@ final class ActiveWorkoutViewModel {
     
     private func restore(_ saved: WorkoutSession) {
         session = saved
-        if !isPaused { workoutTimer.start() }
+        syncTimerWithSession()
         liveActivityManager.restoreOrStart(session: saved)
     }
     

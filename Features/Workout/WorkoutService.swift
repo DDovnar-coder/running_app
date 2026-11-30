@@ -34,6 +34,10 @@ final class WorkoutService {
         )
     }
     
+    func currentSession() -> WorkoutSession? {
+        store.load()
+    }
+    
     func togglePause() -> WorkoutSession? {
         guard var session = store.load() else { return nil }
         
