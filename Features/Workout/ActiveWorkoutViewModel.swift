@@ -102,8 +102,13 @@ final class ActiveWorkoutViewModel {
     // MARK: - Приватное
     
     private func updateLiveActivityIfNeeded() {
-        guard let session else { return }
-        workoutService.updateLiveActivity(for: session)
+        let now = Date()
+        if let last = lastLiveActivityUpdate, now.timeIntervalSince(last) < 15 { return }
+        lastLiveActivityUpdate = now
+        
+        // Источник правды — хранилище: пауза могла прийти из виджета.
+        guard let current = workoutService.currentSession() else { return }
+        workoutService.updateLiveActivity(for: current)
     }
     
     private func saveRun() -> UUID? {

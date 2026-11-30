@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		45410EA830BD9C460029EFA7 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DFA4B2309FE5940078866E /* LiveActivityManager.swift */; };
 		45667FBC304757C4009F4449 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 45667FBB304757C4009F4449 /* GRDB */; };
 		45BF84583048CEAC00D4AAD4 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BF843D3048CEAC00D4AAD4 /* Color.swift */; };
 		45BF84993050CFB900D4AAD4 /* AppDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BF848E3050CFB900D4AAD4 /* AppDatabase.swift */; };
@@ -55,6 +56,30 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		45410EA430BD9BED0029EFA7 /* Exceptions for "Features" folder in "RunningWorkoutWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Workout/WorkoutIntents.swift,
+				Workout/WorkoutService.swift,
+				Workout/WorkoutSession.swift,
+				Workout/WorkoutSessionStore.swift,
+			);
+			target = 45DFA48F309FA5220078866E /* RunningWorkoutWidgetExtension */;
+		};
+		45410EAA30BD9C520029EFA7 /* Exceptions for "Storage" folder in "RunningWorkoutWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				UserDefaultsKeys.swift,
+			);
+			target = 45DFA48F309FA5220078866E /* RunningWorkoutWidgetExtension */;
+		};
+		45410EAC30BD9C5C0029EFA7 /* Exceptions for "Calculations" folder in "RunningWorkoutWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CaloriesCalculator.swift,
+			);
+			target = 45DFA48F309FA5220078866E /* RunningWorkoutWidgetExtension */;
+		};
 		45DFA4A5309FA5240078866E /* Exceptions for "RunningWorkoutWidget" folder in "RunningWorkoutWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -79,11 +104,17 @@
 		};
 		454108D230BBB9680029EFA7 /* Storage */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				45410EAA30BD9C520029EFA7 /* Exceptions for "Storage" folder in "RunningWorkoutWidgetExtension" target */,
+			);
 			path = Storage;
 			sourceTree = "<group>";
 		};
 		45BF846A304F7BA000D4AAD4 /* Features */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				45410EA430BD9BED0029EFA7 /* Exceptions for "Features" folder in "RunningWorkoutWidgetExtension" target */,
+			);
 			path = Features;
 			sourceTree = "<group>";
 		};
@@ -107,6 +138,9 @@
 		};
 		45D965A130631AD700FB13EC /* Calculations */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				45410EAC30BD9C5C0029EFA7 /* Exceptions for "Calculations" folder in "RunningWorkoutWidgetExtension" target */,
+			);
 			path = Calculations;
 			sourceTree = "<group>";
 		};
@@ -326,6 +360,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				45410EA830BD9C460029EFA7 /* LiveActivityManager.swift in Sources */,
 				45DFA4AE309FB2580078866E /* RunningAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

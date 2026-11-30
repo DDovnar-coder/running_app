@@ -30,8 +30,8 @@ final class LiveActivityManager {
     func updateWorkout(session: WorkoutSession, distance: Double, pace: String, kcal: Int) {
         let state = makeState(session: session, distance: distance, pace: pace, kcal: kcal)
         let content = ActivityContent(state: state, staleDate: nil)
-        Task { await currentActivity?.update(content) }
-    }
+        let activity = currentActivity ?? Activity<RunningAttributes>.activities.first
+        Task { await activity?.update(content) }    }
     
     func stopWorkout() {
         currentActivity = nil

@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 struct RunningWorkoutWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -29,6 +30,16 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
+                
+                Button(intent: TogglePauseIntent()) {
+                    Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                        .font(.title2)
+                        .foregroundStyle(.blue)
+                        .frame(width: 44, height: 44)
+                        .background(Color.blue.opacity(0.15))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
             }
             .padding()
         } dynamicIsland: { context in
@@ -51,7 +62,19 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         
                         Spacer()
                         
-                        Text("liveActivity.calories \(context.state.kcal)")
+                        VStack(alignment: .trailing, spacing: 8) {
+                            Text("liveActivity.calories \(context.state.kcal)")
+                            
+                            Button(intent: TogglePauseIntent()) {
+                                Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                                    .font(.title3)
+                                    .padding(6)
+                                    .background(Color.blue.opacity(0.2))
+                                    .clipShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        
                     }
                     .padding(.horizontal, 10)
                     
@@ -73,10 +96,16 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
 
 struct WorkoutTimerText: View {
     let state: RunningAttributes.ContentState
-
+    
     var body: some View {
         if let frozen = state.frozenElapsed {
-            Text(Duration.seconds(frozen).formatted())
+            Text(Duration.seconds(frozen).formatted(.time(
+                pattern: frozen >= 3600
+                    ? .hourMinuteSecond(padHourToLength: 1)
+                    : .minuteSecond(padMinuteToLength: 1)
+            )))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         } else {
             Text(state.timerStart, style: .timer)
         }
