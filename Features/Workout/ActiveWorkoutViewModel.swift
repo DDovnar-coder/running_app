@@ -52,15 +52,13 @@ final class ActiveWorkoutViewModel {
     }
     
     func togglePause() {
-        session?.togglePause()
-        
+        session = workoutService.togglePause()
+
         if isPaused {
-            workoutTimer.start()
-        } else {
             workoutTimer.stop()
+        } else {
+            workoutTimer.start()
         }
-        
-        if let session { store.save(session) }
     }
     
     // Сохраняет забег и останавливает таймер.
