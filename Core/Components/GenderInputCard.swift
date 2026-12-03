@@ -7,8 +7,10 @@ struct GenderInputCard: View {
         VStack(alignment: .leading) {
             Text("datainput.gender.title")
             Picker("", selection: $gender) {
-                Text("datainput.gender.male").tag("male")
-                Text("datainput.gender.female").tag("female")
+                ForEach(BiologicalSex.selectableCases) { sex in
+                    Text(sex.localizedTitle)
+                        .tag(Optional(sex))
+                }
             }
             .pickerStyle(.segmented)
         }
