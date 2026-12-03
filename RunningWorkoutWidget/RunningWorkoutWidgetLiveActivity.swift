@@ -5,41 +5,58 @@ import AppIntents
 struct RunningWorkoutWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RunningAttributes.self) { context in
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .trailing, spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        
+                        Text("liveActivity.activeWorkout")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        
+                        WorkoutTimerText(state: context.state)
+                            .font(.title)
+                            .bold()
+                            .foregroundStyle(.blue)
+                    }
                     
-                    Text("liveActivity.activeWorkout")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Spacer()
                     
-                    WorkoutTimerText(state: context.state)
-                        .font(.title)
-                        .bold()
-                        .foregroundStyle(.blue)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        
+                        Text("liveActivity.distance \(context.state.distance, specifier: "%.2f")")
+                            .font(.title2)
+                            .bold()
+                        
+                        Text("liveActivity.pace \(context.state.pace)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    
+                    
+                    
                 }
                 
-                Spacer()
-                
-                VStack(alignment: .trailing, spacing: 4) {
+                HStack {
+                    Button(intent: TogglePauseIntent()) {
+                        Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                            .font(.title2)
+                            .foregroundStyle(.blue)
+                            .frame(width: 44, height: 44)
+                            .background(Color.blue.opacity(0.15))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
                     
-                    Text("liveActivity.distance \(context.state.distance, specifier: "%.2f")")
-                        .font(.title2)
-                        .bold()
-                    
-                    Text("liveActivity.pace \(context.state.pace)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    Button(intent: StopWorkoutIntent()) {
+                        Image(systemName: "stop.fill")
+                            .font(.title2)
+                            .foregroundStyle(.red)
+                            .frame(width: 44, height: 44)
+                            .background(Color.red.opacity(0.15))
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                
-                Button(intent: TogglePauseIntent()) {
-                    Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
-                        .font(.title2)
-                        .foregroundStyle(.blue)
-                        .frame(width: 44, height: 44)
-                        .background(Color.blue.opacity(0.15))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.plain)
             }
             .padding()
         } dynamicIsland: { context in
@@ -53,10 +70,13 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                     WorkoutTimerText(state: context.state)
                         .font(.title3)
                         .foregroundStyle(.blue)
-                        .frame(width: 45, alignment: .trailing)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .multilineTextAlignment(.trailing)
+                        .padding(.trailing, 8)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
+                    HStack(alignment: .top) {
                         Text("liveActivity.distance \(context.state.distance, specifier: "%.2f")")
                             .bold()
                         
@@ -65,14 +85,27 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         VStack(alignment: .trailing, spacing: 8) {
                             Text("liveActivity.calories \(context.state.kcal)")
                             
-                            Button(intent: TogglePauseIntent()) {
-                                Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
-                                    .font(.title3)
-                                    .padding(6)
-                                    .background(Color.blue.opacity(0.2))
-                                    .clipShape(Circle())
+                            HStack(spacing: 8) {
+                                Button(intent: TogglePauseIntent()) {
+                                    Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                                        .font(.title3)
+                                        .frame(width: 44, height: 44)
+                                        .background(Color.blue.opacity(0.2))
+                                        .clipShape(Circle())
+                                        .contentTransition(.identity)
+                                }
+                                .buttonStyle(.plain)
+                                
+                                Button(intent: StopWorkoutIntent()) {
+                                    Image(systemName: "stop.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(.red)
+                                        .frame(width: 44, height: 44)
+                                        .background(Color.red.opacity(0.15))
+                                        .clipShape(Circle())
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                         
                     }
@@ -101,8 +134,8 @@ struct WorkoutTimerText: View {
         if let frozen = state.frozenElapsed {
             Text(Duration.seconds(frozen).formatted(.time(
                 pattern: frozen >= 3600
-                    ? .hourMinuteSecond(padHourToLength: 1)
-                    : .minuteSecond(padMinuteToLength: 1)
+                ? .hourMinuteSecond(padHourToLength: 1)
+                : .minuteSecond(padMinuteToLength: 1)
             )))
             .lineLimit(1)
             .minimumScaleFactor(0.6)

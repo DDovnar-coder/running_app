@@ -15,4 +15,12 @@ struct TogglePauseIntent: LiveActivityIntent {
     }
 }
 
+struct StopWorkoutIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Open workout to stop"
+    static var openAppWhenRun: Bool = true
+
+    func perform() async throws -> some IntentResult {
+        .result()
+    }
+}
 
