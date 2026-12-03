@@ -3,6 +3,7 @@ import SwiftUI
 struct ActiveWorkoutView: View {
     @State private var viewModel: ActiveWorkoutViewModel
     @Environment(AppRouter.self) private var router
+    @Environment(\.scenePhase) private var scenePhase
 
     init(viewModel: ActiveWorkoutViewModel) {
         self.viewModel = viewModel
@@ -48,5 +49,13 @@ struct ActiveWorkoutView: View {
         .toolbar(.hidden, for: .navigationBar)
         .padding(25)
         .onAppear { viewModel.startOrRestore() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                viewModel.refresh() 
+            }
+        }
+
+
+
     }
 }

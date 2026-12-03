@@ -18,7 +18,9 @@ struct running_appApp: App {
     private let container: AppContainer
     
     @State private var router: AppRouter
-
+    
+    @Environment(\.scenePhase) private var scenePhase
+    
     init() {
         let container = AppContainer(
             runRepository: GRDBRunRepository(database: .shared)
@@ -58,6 +60,11 @@ struct running_appApp: App {
             }
             .task {
                 container.openActiveWorkoutIfNeeded()
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    container.openActiveWorkoutIfNeeded()
+                }
             }
         }
         .environment(router)
