@@ -89,7 +89,7 @@ struct MainView: View {
                     }
                     .cornerRadius(12)
                     .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
+                    .scrollContentBackground(.hidden)  
                     .confirmationDialog(
                         "mainview.delete.title",
                         isPresented: Binding(

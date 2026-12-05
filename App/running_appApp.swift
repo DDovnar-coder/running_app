@@ -32,30 +32,14 @@ struct running_appApp: App {
     
     var body: some Scene {
         WindowGroup {
-            NavigationStack(path: $router.path) {
-                ZStack {
-                    switch router.phase {
-                    case .welcome:
-                        WelcomeView()
-                    case .profileSetup:
-                        DataInputView(viewModel: container.makeProfileViewModel(mode: .onboarding))
-                    case .main:
-                        MainView(viewModel: container.makeMainViewModel())
-                    }
-                    
-                }
-                .navigationDestination(for: AppDestination.self) { destination in
-                    switch destination {
-                    case .workout:
-                        ActiveWorkoutView(viewModel: container.makeActiveWorkoutViewModel())
-                    case .profile:
-                        DataInputView(viewModel: container.makeProfileViewModel(mode: .edit))
-                    case .summary(let id):
-                        WorkoutSummaryView(viewModel: container.makeWorkoutSummaryViewModel(runID: id))
-                    case .runDetail(let id):
-                        RunDetailView(viewModel: container.makeRunDetailViewModel(runID: id))
-                    }
-                    
+            ZStack {
+                switch router.phase {
+                case .welcome:
+                    WelcomeView()
+                case .profileSetup:
+                    DataInputView(viewModel: container.makeProfileViewModel(mode: .onboarding))
+                case .main:
+                    MainTabView(container: container)
                 }
             }
             .task {

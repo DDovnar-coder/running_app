@@ -1,9 +1,26 @@
 import SwiftUI
 
+enum AppTab: Hashable {
+    case home
+    case profile
+}
+
+enum HomeRoute: Hashable {
+    case workout
+    case summary(id: UUID)
+    case runDetail(id: UUID)
+}
+
+enum ProfileRoute: Hashable {
+    case editData
+}
+
 @Observable
 @MainActor
 final class AppRouter {
-    var path = NavigationPath()
+    var selectedTab: AppTab = .home
+    var homePath = NavigationPath()
+    var profilePath = NavigationPath()
     
     var phase: AppPhase {
         didSet {
@@ -32,13 +49,50 @@ final class AppRouter {
         phase = .main
     }
     
+    func pushHome(_ route: HomeRoute) {
+        selectedTab = .home
+        homePath.append(route)
+    }
+    
+    func popHome() {
+        guard !homePath.isEmpty else { return }
+        homePath.removeLast()
+    }
+    
+    func popToHomeRoot() {
+        homePath = NavigationPath()
+    }
+    
+    func pushProfile(_ route: ProfileRoute) {
+        selectedTab = .profile
+        profilePath.append(route)
+    }
+    
+    func popProfile() {
+        guard !profilePath.isEmpty else { return }
+        profilePath.removeLast()
+    }
+    
     func push(_ destination: AppDestination) {
-        path.append(destination)
+        switch destination {
+        case .workout:
+            pushHome(.workout)
+        case .summary(let id):
+            pushHome(.summary(id: id))
+        case .runDetail(let id):
+            pushHome(.runDetail(id: id))
+        case .profile:
+            pushProfile(.editData)
+        }
     }
     
     func pop() {
-        guard !path.isEmpty else { return }
-        path.removeLast()
+        switch selectedTab {
+        case .home:
+            popHome()
+        case .profile:
+            popProfile()
+        }
     }
 }
 
@@ -98,8 +152,8 @@ final class AppContainer {
     
     func openActiveWorkoutIfNeeded() {
         guard router.phase == .main,
-              router.path.isEmpty,
+              router.homePath.isEmpty,
               workoutStore.load() != nil else { return }
-        router.push(.workout)
+        router.pushHome(.workout)
     }
 }

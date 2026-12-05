@@ -20,12 +20,9 @@ enum BiologicalSex: String, CaseIterable, Identifiable {
     
     var localizedTitle: LocalizedStringKey {
         switch self {
-        case .male:
-            return "datainput.gender.male"
-        case .female:
-            return "datainput.gender.female"
-        case .other:
-            return "datainput.gender.other"
+        case .male: "datainput.gender.male"
+        case .female: "datainput.gender.female"
+        case .other: "datainput.gender.other"
         }
     }
 }
