@@ -10,24 +10,7 @@ struct MainView: View {
     }
     
     var body: some View {
-        VStack(alignment: .center) {
-            HStack(alignment: .top) {
-                Text("mainview.main-title")
-                    .font(.title)
-                    .fontWeight(.medium)
-                
-                Spacer()
-                
-                Button {
-                    router.push(.profile)
-                } label: {
-                    Image(systemName: "person.crop.circle")
-                        .font(.system(size: 28))
-                        .foregroundStyle(.tint)
-                        .frame(width: 44, height: 44)
-                }
-            }
-            
+        VStack(alignment: .leading) {
             StatsSummaryCard(
                 count: viewModel.runs.count,
                 totalDuration: viewModel.totalDuration
@@ -53,7 +36,7 @@ struct MainView: View {
             .fullScreenCover(isPresented: $showCountdown) {
                 CountdownView(onFinished: {
                     showCountdown = false
-                    router.push(.workout)
+                    router.pushHome(.workout)
                 })
             }
             
@@ -76,7 +59,7 @@ struct MainView: View {
                                     RecentRunsView(
                                         dateTrainingRun: viewModel.dateText(for: run),
                                         timeTrainingRun: viewModel.durationText(for: run),
-                                        action: { router.push(.runDetail(id: run.id)) }
+                                        action: { router.pushHome(.runDetail(id: run.id)) }
                                     )
                                     Divider()
                                 }
@@ -112,6 +95,7 @@ struct MainView: View {
         .padding(.horizontal, 20)
         .background(Color.appBackground)
         .onAppear { viewModel.loadRuns() }
+        .navigationTitle("mainview.main-title")
     }
 }
 

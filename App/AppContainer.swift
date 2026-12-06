@@ -72,28 +72,6 @@ final class AppRouter {
         guard !profilePath.isEmpty else { return }
         profilePath.removeLast()
     }
-    
-    func push(_ destination: AppDestination) {
-        switch destination {
-        case .workout:
-            pushHome(.workout)
-        case .summary(let id):
-            pushHome(.summary(id: id))
-        case .runDetail(let id):
-            pushHome(.runDetail(id: id))
-        case .profile:
-            pushProfile(.editData)
-        }
-    }
-    
-    func pop() {
-        switch selectedTab {
-        case .home:
-            popHome()
-        case .profile:
-            popProfile()
-        }
-    }
 }
 
 

@@ -39,8 +39,8 @@ struct ActiveWorkoutView: View {
                 }
                 HoldToStopButton(onComplete: {
                     let id = viewModel.finish()
-                    router.pop()
-                    if let id { router.push(.summary(id: id)) }
+                    router.popHome()
+                    if let id { router.pushHome(.summary(id: id)) }
                 })
             }
 

@@ -22,7 +22,7 @@ struct MainTabView: View {
                     }
             }
             .tabItem {
-                Label("Главная", systemImage: "figure.run")
+                Label("tab.home", systemImage: "figure.run")
             }
             .tag(AppTab.home)
             
@@ -36,7 +36,7 @@ struct MainTabView: View {
                     }
             }
             .tabItem {
-                Label("Профиль", systemImage: "person.fill")
+                Label("tab.profile", systemImage: "person.fill")
             }
             .tag(AppTab.profile)
         }

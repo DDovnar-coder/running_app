@@ -1,12 +1,5 @@
 import SwiftUI
 
-enum AppDestination: Hashable {
-    case workout
-    case profile
-    case summary(id: UUID)
-    case runDetail(id: UUID)
-}
-
 enum AppPhase: String, Hashable {
     case welcome
     case profileSetup

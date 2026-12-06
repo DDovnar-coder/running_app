@@ -77,7 +77,7 @@ struct WorkoutSummaryView: View {
                         
                         Button(action: {
                             viewModel.saveRating()
-                            router.pop()
+                            router.popHome()
                         }) {
                             Text("workoutSummaryView.save.workout")
                                 .frame(maxWidth: .infinity)
@@ -106,7 +106,7 @@ struct WorkoutSummaryView: View {
                                     titleVisibility: .visible
                                 ) {
                                     Button("workoutSummaryView.delete.confirmation.button", role: .destructive) {
-                                        if viewModel.deleteRun() { router.pop() }
+                                        if viewModel.deleteRun() { router.popHome() }
                                     }
                                     Button("workoutSummaryView.cancel.button", role: .cancel) { }
                                 } message: {

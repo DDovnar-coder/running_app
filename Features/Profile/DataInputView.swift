@@ -49,7 +49,7 @@ struct DataInputView: View {
                 if viewModel.save() {
                     switch viewModel.mode {
                     case .onboarding: router.completeProfile()
-                    case .edit: router.pop()
+                    case .edit: router.popProfile()
                     }
                 }
             } label: {
