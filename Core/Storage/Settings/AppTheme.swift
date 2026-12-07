@@ -14,6 +14,10 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 
     var title: LocalizedStringKey {
-        return ""
+        switch self {
+        case .system: "settings.theme.system"
+        case .light:  "settings.theme.light"
+        case .dark:   "settings.theme.dark"
+        }
     }
 }

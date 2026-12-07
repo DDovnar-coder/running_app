@@ -85,6 +85,7 @@ final class AppContainer {
     private let workoutService: WorkoutService
     
     let router: AppRouter
+    let settings: AppSettings
     
     let defaults = UserDefaults.standard
     
@@ -94,6 +95,7 @@ final class AppContainer {
         self.userDefaults = defaults
         self.workoutStore = WorkoutSessionStore(defaults: defaults)
         self.router = AppRouter(defaults: defaults)
+        self.settings = AppSettings(defaults: defaults)
         self.healthStore = HealthKitService()
         self.workoutService = WorkoutService(
             store: workoutStore,

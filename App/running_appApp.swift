@@ -35,6 +35,7 @@ struct running_appApp: App {
                     MainTabView(container: container)
                 }
             }
+            .preferredColorScheme(container.settings.theme.colorScheme)
             .task {
                 container.openActiveWorkoutIfNeeded()
             }
@@ -45,5 +46,6 @@ struct running_appApp: App {
             }
         }
         .environment(router)
+        .environment(container.settings)
     }
 }

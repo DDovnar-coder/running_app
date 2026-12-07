@@ -4,4 +4,7 @@ enum UserDefaultsKeys {
     static let userWeight = "user_weight"
     static let userGender = "user_gender"
     static let appPhase = "app_phase"
+    static let appTheme = "app_theme"
+    static let distanceUnit = "distance_unit"
+    static let weeklyRunGoal = "weekly_run_goal"
 }
