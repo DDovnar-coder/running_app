@@ -16,7 +16,7 @@ final class MainViewModel {
     var isEmpty: Bool { runs.isEmpty }
     
     var totalDuration: TimeInterval {
-        runs.reduce(0) { $0 + $1.duration }
+        RunStatistics.totalDuration(for: runs)
     }
     
     func dateText(for run: RunModel) -> String {
@@ -30,49 +30,17 @@ final class MainViewModel {
     // MARK: - Действия
     
     var weeklyRunsCount: Int {
-        weeklyRuns.count
+        RunStatistics.weeklyRunsCount(from: runs)
     }
     
     var weeklyTotalDistanceString: String {
-        let totalKm = Double(weeklyRuns.count)
-        
-        // Когда появится GPS, эта логика заменится на реальную:
-        // let totalKm = weeklyRuns.reduce(0.0) { $0 + ($1.distance ?? 0.0) }
-        
-        //        return String(format: "%.1f km", totalKm)
+        // GPS distance is not stored in RunModel yet.
         return "_"
     }
     
     var chartData: [(id: Date, dayName: String, distance: Double)] {
-        let calendar = Calendar.current
-        var result: [(id: Date, dayName: String, distance: Double)] = []
-        
-        for offset in (-6)...0 {
-            if let date = calendar.date(byAdding: .day, value: offset, to: Date()) {
-                let currentDayLabel = date.formatted(.dateTime.weekday(.abbreviated))
-                
-                // Фильтруем пробежки текущей недели, совершенные в этот конкретный день
-                let runsInThisDay = weeklyRuns.filter { calendar.isDate($0.startDate, inSameDayAs: date)  }
-                
-                let dayDistance = 0.0
-                
-                // Когда появится GPS:
-                // dayDistance = runsInThisDay.reduce(0.0) { $0 + ($1.distance ?? 0.0) }
-                
-                result.append((id: date, dayName: currentDayLabel, distance: dayDistance))
-            }
-        }
-        
-        return result
+        RunStatistics.weeklyChartData(from: runs)
     }
-    
-    private var weeklyRuns: [RunModel] {
-        let calendar = Calendar.current
-        let oneWeekAgo = calendar.date(byAdding: .day, value: -7, to: Date()) ?? Date()
-        
-        return runs.filter { $0.startDate >= oneWeekAgo }
-    }
-    
     
     func loadRuns() {
         runs = (try? repository.fetchAll()) ?? []
