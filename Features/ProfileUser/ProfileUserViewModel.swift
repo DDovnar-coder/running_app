@@ -20,7 +20,7 @@ final class ProfileUserViewModel {
     }
 
     var totalRunsCount: Int {
-        runs.count
+        RunStatistics.totalRuns(for: runs)
     }
 
     var totalDuration: TimeInterval {
@@ -32,8 +32,7 @@ final class ProfileUserViewModel {
     }
 
     func totalDistanceText(unit: DistanceUnit) -> String {
-        let kilometers = RunStatistics.totalDistanceKilometers(for: runs)
-        return unit.format(kilometers: kilometers)
+        RunStatistics.totalDistanceText(for: runs, unit: unit)
     }
 
     func weeklyGoalProgress(goal: Int) -> Double {

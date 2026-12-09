@@ -108,7 +108,11 @@ final class AppContainer {
         MainViewModel(repository: runRepository)
     }
     
-    func makeProfileViewModel(mode: DataInputMode) -> DataInputViewModel {
+    func makeProfileUserViewModel() -> ProfileUserViewModel {
+        ProfileUserViewModel(repository: runRepository, defaults: userDefaults)
+    }
+    
+    func makeDataInputViewModel(mode: DataInputMode) -> DataInputViewModel {
         DataInputViewModel(
             mode: mode,
             defaults: userDefaults,

@@ -30,7 +30,7 @@ struct running_appApp: App {
                 case .welcome:
                     WelcomeView()
                 case .profileSetup:
-                    DataInputView(viewModel: container.makeProfileViewModel(mode: .onboarding))
+                    DataInputView(viewModel: container.makeDataInputViewModel(mode: .onboarding))
                 case .main:
                     MainTabView(container: container)
                 }

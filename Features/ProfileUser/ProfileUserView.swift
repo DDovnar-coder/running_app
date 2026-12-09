@@ -2,6 +2,11 @@ import SwiftUI
 
 struct ProfileUserView: View {
     @Environment(AppRouter.self) private var router
+    @State private var viewModel: ProfileUserViewModel
+    
+    init(viewModel: ProfileUserViewModel) {
+        self.viewModel = viewModel
+    }
     
     var body: some View {
         HStack {

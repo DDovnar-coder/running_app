@@ -27,11 +27,11 @@ struct MainTabView: View {
             .tag(AppTab.home)
             
             NavigationStack(path: $router.profilePath) {
-                ProfileUserView()
+                ProfileUserView(viewModel: container.makeProfileUserViewModel())
                     .navigationDestination(for: ProfileRoute.self) { route in
                         switch route {
                         case .editData:
-                            DataInputView(viewModel: container.makeProfileViewModel(mode: .edit))
+                            DataInputView(viewModel: container.makeDataInputViewModel(mode: .edit))
                         }
                     }
             }
