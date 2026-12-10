@@ -2,31 +2,91 @@ import SwiftUI
 
 struct ProfileUserView: View {
     @Environment(AppRouter.self) private var router
+    @Environment(AppSettings.self) private var settings
     @State private var viewModel: ProfileUserViewModel
-    
+    @State private var isGoalSheetPresented = false
+
     init(viewModel: ProfileUserViewModel) {
-        self.viewModel = viewModel
+        _viewModel = State(initialValue: viewModel)
     }
-    
+
     var body: some View {
-        HStack {
-            
-            
-            Button {
-                router.pushProfile(.editData)
-            } label: {
-                Image(systemName: "person.crop.circle")
-                    .font(.system(size: 28))
-                    .foregroundStyle(.tint)
-                    .frame(width: 44, height: 44)
+        @Bindable var settings = settings
+
+        List {
+            Section {
+                ProfileHeaderCard(name: viewModel.displayName) {
+                    router.pushProfile(.editData)
+                }
+            }
+
+            Section {
+                ProfileProgressSummaryCard(
+                    runsCount: viewModel.totalRunsCount,
+                    distanceText: viewModel.totalDistanceText(unit: settings.distanceUnit),
+                    duration: viewModel.totalDuration
+                )
+            }
+
+            Section {
+                ProfileWeeklyGoalCard(
+                    completed: viewModel.weeklyRunsCount,
+                    goal: settings.weeklyRunGoal,
+                    progress: viewModel.weeklyGoalProgress(goal: settings.weeklyRunGoal)
+                ) {
+                    isGoalSheetPresented = true
+                }
+            }
+
+            Section("profileUser.section.settings") {
+                Picker(selection: $settings.theme) {
+                    ForEach(AppTheme.allCases) { theme in
+                        Text(theme.title).tag(theme)
+                    }
+                } label: {
+                    Label("profileUser.theme", systemImage: "paintpalette")
+                }
+
+                Picker(selection: $settings.distanceUnit) {
+                    ForEach(DistanceUnit.allCases) { unit in
+                        Text(unit.title).tag(unit)
+                    }
+                } label: {
+                    Label("profileUser.distanceUnit", systemImage: "ruler")
+                }
+
+                ProfileNavigationRow(
+                    title: "profileUser.notifications",
+                    systemImage: "bell"
+                ) {
+                    router.pushProfile(.notifications)
+                }
+
+                // TODO: показать статус доступа из HealthKitService
+                Label("profileUser.healthKit", systemImage: "heart")
+            }
+
+            Section("profileUser.section.other") {
+                ProfileNavigationRow(
+                    title: "profileUser.support",
+                    systemImage: "questionmark.circle"
+                ) {
+                    router.pushProfile(.support)
+                }
+
+                ProfileNavigationRow(
+                    title: "profileUser.about",
+                    systemImage: "doc.text"
+                ) {
+                    router.pushProfile(.about)
+                }
             }
         }
-        
-        List {
-           Text("profileuser.title")
-            
-         
+        .navigationTitle("profileUser.profile")
+        .task { viewModel.load() }
+        .sheet(isPresented: $isGoalSheetPresented) {
+            ProfileWeeklyGoalSheet()
+                .presentationDetents([.height(260)])
         }
-        .navigationTitle("Профиль")
     }
 }

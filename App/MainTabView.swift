@@ -32,6 +32,18 @@ struct MainTabView: View {
                         switch route {
                         case .editData:
                             DataInputView(viewModel: container.makeDataInputViewModel(mode: .edit))
+                        case .notifications:
+                            // TODO: заменить на экран уведомлений
+                            Text("profileUser.notifications")
+                                .navigationTitle("profileUser.notifications")
+                        case .support:
+                            // TODO: заменить на экран помощи и поддержки
+                            Text("profileUser.support")
+                                .navigationTitle("profileUser.support")
+                        case .about:
+                            // TODO: заменить на экран «О приложении»
+                            Text("profileUser.about")
+                                .navigationTitle("profileUser.about")
                         }
                     }
             }

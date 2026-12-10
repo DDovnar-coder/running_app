@@ -13,6 +13,10 @@ enum HomeRoute: Hashable {
 
 enum ProfileRoute: Hashable {
     case editData
+    case notifications
+    case support
+    case about
+    
 }
 
 @Observable
