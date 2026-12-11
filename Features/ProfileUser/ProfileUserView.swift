@@ -62,7 +62,6 @@ struct ProfileUserView: View {
                     router.pushProfile(.notifications)
                 }
 
-                // TODO: показать статус доступа из HealthKitService
                 Label("profileUser.healthKit", systemImage: "heart")
             }
 

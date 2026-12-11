@@ -14,8 +14,10 @@ struct MainTabView: View {
                         switch route {
                         case .workout:
                             ActiveWorkoutView(viewModel: container.makeActiveWorkoutViewModel())
+                                .toolbar(.hidden, for: .tabBar)
                         case .summary(let id):
                             WorkoutSummaryView(viewModel: container.makeWorkoutSummaryViewModel(runID: id))
+                                .toolbar(.hidden, for: .tabBar)
                         case .runDetail(let id):
                             RunDetailView(viewModel: container.makeRunDetailViewModel(runID: id))
                         }

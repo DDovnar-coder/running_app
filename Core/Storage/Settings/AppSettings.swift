@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 final class AppSettings {
     static let weeklyRunGoalRange = 1...7
-    static let defaultWeeklyRunGoal = 3
+    static let defaultWeeklyRunGoal = 1
     
     var theme: AppTheme {
         didSet {
