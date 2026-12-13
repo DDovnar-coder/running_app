@@ -5,14 +5,14 @@ struct ProfileWeeklyGoalCard: View {
     let goal: Int
     let progress: Double
     let onTap: () -> Void
-
+    
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Image(systemName: "target")
                     .font(.title2)
                     .foregroundStyle(.tint)
-
+                
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("profileUser.goal.title")
@@ -21,17 +21,21 @@ struct ProfileWeeklyGoalCard: View {
                         Text("\(completed) / \(goal)")
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
+                            .contentTransition(.numericText())
+                            .animation(.snappy(duration: 0.35), value: "\(completed)-\(goal)")
                     }
                     .font(.subheadline)
-
+                    
                     ProgressView(value: progress)
+                        .animation(.snappy(duration: 0.35), value: progress)
                 }
-
+                
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
             .padding(.vertical, 4)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
