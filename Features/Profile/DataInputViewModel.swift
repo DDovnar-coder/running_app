@@ -88,18 +88,13 @@ final class DataInputViewModel {
         defaults.set(ageValue, forKey: UserDefaultsKeys.userAge)
         defaults.set(heightValue, forKey: UserDefaultsKeys.userHeight)
         defaults.set(weightValue, forKey: UserDefaultsKeys.userWeight)
-        
         defaults.set(gender.rawValue, forKey: UserDefaultsKeys.userGender)
         
         return true
     }
     
-    func loadHealthData() async {
-        guard mode == .onboarding,
-              !didLoadHealthData,
-              !isLoadingHealthData else {
-            return
-        }
+    func importFromHealth() async {
+        guard !isLoadingHealthData else { return }
         
         isLoadingHealthData = true
         healthDataError = nil
@@ -112,33 +107,36 @@ final class DataInputViewModel {
             try await healthService.requestAccess()
             
             let profile = try await healthService.fetchProfile()
-            
-            if age.isEmpty, let value = profile.age {
-                age = String(value)
-            }
-            
-            if height.isEmpty, let value = profile.height {
-                height = String(Int(value))
-            }
-            
-            if weight.isEmpty, let value = profile.weight {
-                weight = String(Int(value))
-            }
-            
-            if gender == nil, let value = profile.biologicalSex {
-                switch value {
-                case .male:
-                    gender = .male
-                case .female:
-                    gender = .female
-                case .other:
-                    break
-                }
-            }
+            apply(profile, overwrite: true)
             
             didLoadHealthData = true
         } catch {
             healthDataError = "datainput.health.error"
+        }
+    }
+    
+    private func apply(_ profile: HealthProfile, overwrite: Bool) {
+        if (overwrite || age.isEmpty), let value = profile.age {
+            age = String(value)
+        }
+        
+        if (overwrite || height.isEmpty), let value = profile.height {
+            height = String(Int(value))
+        }
+        
+        if (overwrite || weight.isEmpty), let value = profile.weight {
+            weight = String(Int(value))
+        }
+        
+        if overwrite || gender == nil, let value = profile.biologicalSex {
+            switch value {
+            case .male:
+                gender = .male
+            case .female:
+                gender = .female
+            case .other:
+                break
+            }
         }
     }
 }

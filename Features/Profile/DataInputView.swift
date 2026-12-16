@@ -26,6 +26,27 @@ struct DataInputView: View {
                         .font(.body)
                         .foregroundColor(.secondary)
                     
+                    Button {
+                        Task {
+                            await viewModel.importFromHealth()
+                            focusedField = viewModel.firstEmptyField
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            if viewModel.isLoadingHealthData {
+                                ProgressView()
+                            } else {
+                                Image(systemName: "heart.text.square")
+                            }
+                            Text("datainput.health.button")
+                        }
+                        .font(.subheadline.weight(.medium))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(viewModel.isLoadingHealthData)
+                    .padding(.top, 4)
+                    
                     if let error = viewModel.healthDataError {
                         Text(error)
                             .font(.footnote)
@@ -63,8 +84,6 @@ struct DataInputView: View {
         }
         .navigationBarBackButtonHidden(true)
         .task {
-            await viewModel.loadHealthData()
-            
             focusedField = viewModel.firstEmptyField
         }
     }
