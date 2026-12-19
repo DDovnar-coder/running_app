@@ -3,6 +3,7 @@ import AppIntents
 struct TogglePauseIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Pause or resume workout"
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         let defaults = UserDefaults.standard
         let service = WorkoutService(
