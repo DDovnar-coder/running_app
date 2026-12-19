@@ -8,4 +8,5 @@ enum UserDefaultsKeys {
     static let appTheme = "app_theme"
     static let distanceUnit = "distance_unit"
     static let weeklyRunGoal = "weekly_run_goal"
+    
 }
