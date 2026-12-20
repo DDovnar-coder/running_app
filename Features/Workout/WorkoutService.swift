@@ -34,15 +34,15 @@ final class WorkoutService {
         )
     }
     
-    func currentSession() -> WorkoutSession? {
-        store.load()
+    func currentSession() throws(WorkoutSessionStoreError) -> WorkoutSession? {
+        try store.load()
     }
     
-    func togglePause() -> WorkoutSession? {
-        guard var session = store.load() else { return nil }
+    func togglePause() throws(WorkoutSessionStoreError) -> WorkoutSession? {
+        guard var session = try store.load() else { return nil }
         
         session.togglePause()
-        store.save(session)
+        try store.save(session)
         updateLiveActivity(for: session)
         
         return session

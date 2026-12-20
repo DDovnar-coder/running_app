@@ -11,6 +11,7 @@ final class ActiveWorkoutViewModel {
     private var lastLiveActivityUpdate: Date?
     
     private(set) var session: WorkoutSession?
+    private(set) var sessionError: WorkoutSessionStoreError?
     private let store: WorkoutSessionStore
     
     var isPaused: Bool {
@@ -42,31 +43,50 @@ final class ActiveWorkoutViewModel {
     }
     // MARK: - Действия
     
-    func start() {
+    private func start() throws(WorkoutSessionStoreError) {
         lastLiveActivityUpdate = nil
         let newSession = WorkoutSession(startTime: .now)
+        try store.save(newSession)
         session = newSession
-        store.save(newSession)
         workoutTimer.start()
         liveActivityManager.startWorkout(session: newSession)
     }
     
     func togglePause() {
-        session = workoutService.togglePause()
-
-        syncTimerWithSession()
+        guard sessionError == nil else { return }
+        do {
+            session = try workoutService.togglePause()
+            syncTimerWithSession()
+        } catch {
+            handleSessionError(error)
+        }
     }
     
     func refresh() {
-        guard session != nil else { return }
-        
-        session = workoutService.currentSession()
-        
-        syncTimerWithSession()
+        guard session != nil, sessionError == nil else { return }
+        reloadSession()
+    }
+
+    private func reloadSession() {
+        do {
+            session = try workoutService.currentSession()
+            sessionError = nil
+            syncTimerWithSession()
+        } catch {
+            handleSessionError(error)
+        }
+    }
+
+    func retrySession() {
+        if session == nil {
+            startOrRestore()
+        } else {
+            reloadSession()
+        }
     }
     
     private func syncTimerWithSession() {
-        if isPaused {
+        if session == nil || isPaused {
             workoutTimer.stop()
         } else {
             workoutTimer.start()
@@ -76,6 +96,14 @@ final class ActiveWorkoutViewModel {
     // Сохраняет забег и останавливает таймер.
     // Возвращает id сохранённого забега, чтобы View могла открыть итоги.
     func finish() -> UUID? {
+        guard sessionError == nil else { return nil }
+        do {
+            session = try workoutService.currentSession()
+        } catch {
+            handleSessionError(error)
+            return nil
+        }
+
         let id = saveRun()
         workoutTimer.stop()
         session = nil
@@ -86,11 +114,38 @@ final class ActiveWorkoutViewModel {
     
     func startOrRestore() {
         guard session == nil else { return }
-        if let saved = store.load() {
-            restore(saved)
-        } else {
-            start()
+        do {
+            if let saved = try store.load() {
+                restore(saved)
+            } else {
+                try start()
+            }
+            sessionError = nil
+        } catch {
+            handleSessionError(error)
         }
+    }
+
+    // Удаление выполняется только после явного подтверждения в интерфейсе.
+    func discardUnreadableSession() -> Bool {
+        guard sessionError?.isLoadFailure == true else { return false }
+
+        do {
+            if let saved = try store.load() {
+                restore(saved)
+                sessionError = nil
+                return false
+            }
+        } catch {
+            // Сессия по-прежнему не читается. Пользователь подтвердил удаление.
+        }
+
+        workoutTimer.stop()
+        store.clear()
+        session = nil
+        sessionError = nil
+        liveActivityManager.stopWorkout()
+        return true
     }
     
     private func restore(_ saved: WorkoutSession) {
@@ -101,14 +156,23 @@ final class ActiveWorkoutViewModel {
     
     // MARK: - Приватное
     
+    private func handleSessionError(_ error: WorkoutSessionStoreError) {
+        workoutTimer.stop()
+        sessionError = error
+    }
+
     private func updateLiveActivityIfNeeded() {
         let now = Date()
         if let last = lastLiveActivityUpdate, now.timeIntervalSince(last) < 15 { return }
         lastLiveActivityUpdate = now
         
         // Источник правды — хранилище: пауза могла прийти из виджета.
-        guard let current = workoutService.currentSession() else { return }
-        workoutService.updateLiveActivity(for: current)
+        do {
+            guard let current = try workoutService.currentSession() else { return }
+            workoutService.updateLiveActivity(for: current)
+        } catch {
+            handleSessionError(error)
+        }
     }
     
     private func saveRun() -> UUID? {

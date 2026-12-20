@@ -11,7 +11,7 @@ struct TogglePauseIntent: LiveActivityIntent {
             liveActivityManager: LiveActivityManager(),
             defaults: defaults
         )
-        _ = service.togglePause()
+        _ = try service.togglePause()
         return .result()
     }
 }

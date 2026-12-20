@@ -141,7 +141,7 @@ final class AppContainer {
     func openActiveWorkoutIfNeeded() {
         guard router.phase == .main,
               router.homePath.isEmpty,
-              workoutStore.load() != nil else { return }
+              workoutStore.hasStoredSession else { return }
         router.pushHome(.workout)
     }
 }

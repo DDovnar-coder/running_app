@@ -2,14 +2,70 @@ import SwiftUI
 
 struct ActiveWorkoutView: View {
     @State private var viewModel: ActiveWorkoutViewModel
+    @State private var showDiscardConfirmation = false
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
-
+    
     init(viewModel: ActiveWorkoutViewModel) {
         self.viewModel = viewModel
     }
-
+    
     var body: some View {
+        Group {
+            if let error = viewModel.sessionError {
+                sessionErrorView(error)
+            } else {
+                workoutContent
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .padding(25)
+        .onAppear { viewModel.startOrRestore() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                viewModel.refresh()
+            }
+        }
+        .confirmationDialog(
+            "activeWorkout.sessionError.discard.title",
+            isPresented: $showDiscardConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("activeWorkout.sessionError.discard", role: .destructive) {
+                if viewModel.discardUnreadableSession() {
+                    router.popHome()
+                }
+            }
+            Button("run.delete.cancel", role: .cancel) {}
+        } message: {
+            Text("activeWorkout.sessionError.discard.message")
+        }
+    }
+    
+    private func sessionErrorView(_ error: WorkoutSessionStoreError) -> some View {
+        ContentUnavailableView {
+            Label("activeWorkout.sessionError.title", systemImage: "exclamationmark.triangle")
+        } description: {
+            Text(error.localizedDescription)
+        } actions: {
+            Button("activeWorkout.sessionError.retry") {
+                viewModel.retrySession()
+            }
+            .buttonStyle(.borderedProminent)
+            
+            if error.isLoadFailure {
+                Button("activeWorkout.sessionError.discard", role: .destructive) {
+                    showDiscardConfirmation = true
+                }
+            }
+            
+            Button("activeWorkout.sessionError.back") {
+                router.popHome()
+            }
+        }
+    }
+    
+    private var workoutContent: some View {
         VStack {
             Spacer()
             VStack {
@@ -39,23 +95,15 @@ struct ActiveWorkoutView: View {
                 }
                 HoldToStopButton(onComplete: {
                     let id = viewModel.finish()
+                    guard viewModel.sessionError == nil else { return }
                     router.popHome()
                     if let id { router.pushHome(.summary(id: id)) }
                 })
             }
-
+            
             Spacer()
         }
-        .toolbar(.hidden, for: .navigationBar)
-        .padding(25)
-        .onAppear { viewModel.startOrRestore() }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                viewModel.refresh() 
-            }
-        }
-
-
-
     }
 }
+
+
