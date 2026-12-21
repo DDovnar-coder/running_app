@@ -139,6 +139,108 @@ struct WorkoutSessionStoreTests {
         }
     }
 
+    @Test
+    func failedRunSaveKeepsFrozenSessionForRetryAfterRestore() throws {
+        try withStore { store, defaults in
+            let repository = TestRunRepository()
+            let liveActivityManager = LiveActivityManager()
+            let service = WorkoutService(
+                store: store,
+                liveActivityManager: liveActivityManager,
+                defaults: defaults
+            )
+            let start = Date.now.addingTimeInterval(-600)
+            try store.save(WorkoutSession(startTime: start))
+            defaults.set(70, forKey: UserDefaultsKeys.userWeight)
+            repository.failSave = true
+
+            let viewModel = ActiveWorkoutViewModel(
+                repository: repository,
+                defaults: defaults,
+                liveActivityManager: liveActivityManager,
+                store: store,
+                workoutService: service
+            )
+            viewModel.startOrRestore()
+
+            #expect(viewModel.finish() == nil)
+            #expect(viewModel.saveError != nil)
+            #expect(viewModel.isPaused)
+            #expect(store.hasStoredSession)
+            #expect(repository.savedRuns.isEmpty)
+
+            let saved = try #require(try store.load())
+            let pending = try #require(saved.pendingSave)
+            let runID = try #require(pending.runID)
+            #expect(pending.duration > 0)
+            #expect(pending.calories > 0)
+            #expect(saved.elapsed(at: .now.addingTimeInterval(600)) == pending.duration)
+            viewModel.togglePause()
+            #expect(viewModel.isPaused)
+
+            defaults.set(120, forKey: UserDefaultsKeys.userWeight)
+            #expect(viewModel.finish() == nil)
+            let retried = try #require(try store.load()?.pendingSave)
+            #expect(retried.runID == runID)
+            #expect(retried.duration == pending.duration)
+            #expect(retried.calories == pending.calories)
+
+            let restoredViewModel = ActiveWorkoutViewModel(
+                repository: repository,
+                defaults: defaults,
+                liveActivityManager: liveActivityManager,
+                store: store,
+                workoutService: service
+            )
+            restoredViewModel.startOrRestore()
+            repository.failSave = false
+
+            #expect(restoredViewModel.finish() == runID)
+            #expect(restoredViewModel.saveError == nil)
+            #expect(restoredViewModel.session == nil)
+            #expect(!store.hasStoredSession)
+            #expect(repository.savedRuns.count == 1)
+            let run = try #require(repository.savedRuns.first)
+            #expect(run.id == runID)
+            #expect(run.startDate == start)
+            #expect(run.duration == pending.duration)
+            #expect(run.calories == pending.calories)
+        }
+    }
+
+    @Test
+    func alreadySavedRunClearsPendingSessionWithoutDuplicate() throws {
+        try withStore { store, defaults in
+            let repository = TestRunRepository()
+            let liveActivityManager = LiveActivityManager()
+            let service = WorkoutService(
+                store: store,
+                liveActivityManager: liveActivityManager,
+                defaults: defaults
+            )
+            let start = Date(timeIntervalSince1970: 0)
+            var session = WorkoutSession(startTime: start)
+            session.markPendingSave(calories: 100, at: start.addingTimeInterval(600))
+            let runID = try #require(session.pendingSave?.runID)
+            try store.save(session)
+            try repository.save(RunModel(id: runID, startDate: start, duration: 600, calories: 100))
+
+            let viewModel = ActiveWorkoutViewModel(
+                repository: repository,
+                defaults: defaults,
+                liveActivityManager: liveActivityManager,
+                store: store,
+                workoutService: service
+            )
+            viewModel.startOrRestore()
+
+            #expect(viewModel.finish() == runID)
+            #expect(repository.savedRuns.count == 1)
+            #expect(!store.hasStoredSession)
+            #expect(viewModel.session == nil)
+        }
+    }
+
     private func withStore(_ test: (WorkoutSessionStore, UserDefaults) throws -> Void) throws {
         let suiteName = "WorkoutSessionStoreTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
@@ -151,8 +253,12 @@ struct WorkoutSessionStoreTests {
 @MainActor
 private final class TestRunRepository: RunRepository {
     private(set) var savedRuns: [RunModel] = []
+    var failSave = false
 
     func save(_ run: RunModel) throws {
+        if failSave {
+            throw CocoaError(.fileWriteUnknown)
+        }
         savedRuns.append(run)
     }
 
