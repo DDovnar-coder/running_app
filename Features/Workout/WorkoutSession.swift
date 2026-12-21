@@ -4,6 +4,8 @@ struct WorkoutSession: Codable {
     struct PendingSave: Codable {
         let duration: TimeInterval
         let calories: Int
+        // Может отсутствовать в сессиях, сохранённых до добавления идентификатора забега.
+        let runID: UUID?
     }
 
     let startTime: Date
@@ -44,8 +46,21 @@ struct WorkoutSession: Codable {
     }
 
     mutating func markPendingSave(calories: Int, at now: Date = .now) {
-        guard pendingSave == nil else { return }
+        if let pendingSave {
+            if pendingSave.runID == nil {
+                self.pendingSave = PendingSave(
+                    duration: pendingSave.duration,
+                    calories: pendingSave.calories,
+                    runID: UUID()
+                )
+            }
+            return
+        }
         pause(at: now)
-        pendingSave = PendingSave(duration: elapsed(at: now), calories: calories)
+        pendingSave = PendingSave(
+            duration: elapsed(at: now),
+            calories: calories,
+            runID: UUID()
+        )
     }
 }

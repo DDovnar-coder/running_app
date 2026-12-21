@@ -15,12 +15,15 @@ final class WorkoutService {
         self.defaults = defaults
     }
     
-    func calories(for session: WorkoutSession) -> Double {
+    func calories(for session: WorkoutSession, at now: Date = .now) -> Double {
+        if let pendingSave = session.pendingSave {
+            return Double(pendingSave.calories)
+        }
         let weightKg = defaults.double(forKey: UserDefaultsKeys.userWeight)
             
         guard weightKg > 0 else { return 0 }
         
-        let calories = calculateCalories(duration: session.elapsed(), weightKg: weightKg)
+        let calories = calculateCalories(duration: session.elapsed(at: now), weightKg: weightKg)
         
         return calories
     }

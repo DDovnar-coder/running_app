@@ -163,6 +163,54 @@
         }
       }
     },
+    "activeWorkout.pendingSave.error" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the workout to the database. Your workout data is ready to save again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось записать тренировку в базу данных. Данные тренировки сохранены для повторной попытки."
+          }
+        }
+      }
+    },
+    "activeWorkout.pendingSave.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your workout is finished. Try saving it again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировка завершена. Повтори попытку сохранения."
+          }
+        }
+      }
+    },
+    "activeWorkout.pendingSave.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout pending save"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировка ожидает сохранения"
+          }
+        }
+      }
+    },
     "activeWorkout.sessionError.back" : {
       "localizations" : {
         "en" : {

@@ -14,6 +14,8 @@ struct ActiveWorkoutView: View {
         Group {
             if let error = viewModel.sessionError {
                 sessionErrorView(error)
+            } else if viewModel.session?.pendingSave != nil {
+                pendingSaveView
             } else {
                 workoutContent
             }
@@ -40,6 +42,33 @@ struct ActiveWorkoutView: View {
         } message: {
             Text("activeWorkout.sessionError.discard.message")
         }
+    }
+
+    private var pendingSaveView: some View {
+        ContentUnavailableView {
+            Label("activeWorkout.pendingSave.title", systemImage: "exclamationmark.triangle")
+        } description: {
+            if viewModel.saveError != nil {
+                Text("activeWorkout.pendingSave.error")
+            } else {
+                Text("activeWorkout.pendingSave.message")
+            }
+        } actions: {
+            Button("activeWorkout.sessionError.retry") {
+                finishWorkout()
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button("activeWorkout.sessionError.back") {
+                router.popHome()
+            }
+        }
+    }
+
+    private func finishWorkout() {
+        guard let id = viewModel.finish() else { return }
+        router.popHome()
+        router.pushHome(.summary(id: id))
     }
     
     private func sessionErrorView(_ error: WorkoutSessionStoreError) -> some View {
@@ -94,10 +123,7 @@ struct ActiveWorkoutView: View {
                         .background(Circle().fill(.orange))
                 }
                 HoldToStopButton(onComplete: {
-                    let id = viewModel.finish()
-                    guard viewModel.sessionError == nil else { return }
-                    router.popHome()
-                    if let id { router.pushHome(.summary(id: id)) }
+                    finishWorkout()
                 })
             }
             

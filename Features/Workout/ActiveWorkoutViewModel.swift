@@ -12,6 +12,7 @@ final class ActiveWorkoutViewModel {
     
     private(set) var session: WorkoutSession?
     private(set) var sessionError: WorkoutSessionStoreError?
+    private(set) var saveError: Error?
     private let store: WorkoutSessionStore
     
     var isPaused: Bool {
@@ -53,7 +54,7 @@ final class ActiveWorkoutViewModel {
     }
     
     func togglePause() {
-        guard sessionError == nil else { return }
+        guard sessionError == nil, session?.pendingSave == nil else { return }
         do {
             session = try workoutService.togglePause()
             syncTimerWithSession()
@@ -86,28 +87,49 @@ final class ActiveWorkoutViewModel {
     }
     
     private func syncTimerWithSession() {
-        if session == nil || isPaused {
+        if session == nil || isPaused || session?.pendingSave != nil {
             workoutTimer.stop()
         } else {
             workoutTimer.start()
         }
     }
 
-    // Сохраняет забег и останавливает таймер.
-    // Возвращает id сохранённого забега, чтобы View могла открыть итоги.
     func finish() -> UUID? {
         guard sessionError == nil else { return nil }
         do {
-            session = try workoutService.currentSession()
+            guard var current = try workoutService.currentSession() else { return nil }
+            let now = Date()
+            let calories = Int(workoutService.calories(for: current, at: now).rounded())
+            current.markPendingSave(calories: calories, at: now)
+            try store.save(current)
+            session = current
+            workoutTimer.stop()
+            workoutService.updateLiveActivity(for: current)
         } catch {
             handleSessionError(error)
             return nil
         }
 
-        let id = saveRun()
-        workoutTimer.stop()
-        session = nil
+        guard let session, let pending = session.pendingSave, let id = pending.runID else { return nil }
+        let run = RunModel(
+            id: id,
+            startDate: session.startTime,
+            duration: pending.duration,
+            calories: pending.calories
+        )
+
+        do {
+            if try repository.fetch(id: id) == nil {
+                try repository.save(run)
+            }
+        } catch {
+            saveError = error
+            return nil
+        }
+
         store.clear()
+        self.session = nil
+        saveError = nil
         liveActivityManager.stopWorkout()
         return id
     }
@@ -144,6 +166,7 @@ final class ActiveWorkoutViewModel {
         store.clear()
         session = nil
         sessionError = nil
+        saveError = nil
         liveActivityManager.stopWorkout()
         return true
     }
@@ -152,6 +175,9 @@ final class ActiveWorkoutViewModel {
         session = saved
         syncTimerWithSession()
         liveActivityManager.restoreOrStart(session: saved)
+        if saved.pendingSave != nil {
+            workoutService.updateLiveActivity(for: saved)
+        }
     }
     
     // MARK: - Приватное
@@ -173,25 +199,5 @@ final class ActiveWorkoutViewModel {
         } catch {
             handleSessionError(error)
         }
-    }
-    
-    private func saveRun() -> UUID? {
-        guard let session else { return nil }
-        
-        let run = RunModel(
-            startDate: session.startTime,
-            duration: session.elapsed(),
-            calories: Int(workoutService.calories(for: session).rounded())
-        )
-        
-        do {
-            try repository.save(run)
-            
-            return run.id
-        } catch {
-            print("Ошибка сохранения записи: \(error)")
-        }
-        
-        return nil
     }
 }
