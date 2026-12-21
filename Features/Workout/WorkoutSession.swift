@@ -1,22 +1,31 @@
 import SwiftUI
 
 struct WorkoutSession: Codable {
+    struct PendingSave: Codable {
+        let duration: TimeInterval
+        let calories: Int
+    }
+
     let startTime: Date
     var pausedAt: Date?
     var totalPausedDuration: TimeInterval = 0
+    private(set) var pendingSave: PendingSave?
     
     var timerStart: Date {
         startTime.addingTimeInterval(totalPausedDuration)
     }
     
     func elapsed(at now: Date = .now) -> TimeInterval {
+        if let pendingSave {
+            return pendingSave.duration
+        }
         let end = pausedAt ?? now
         
         return end.timeIntervalSince(startTime) - totalPausedDuration
     }
     
     mutating func pause(at now: Date = .now) {
-        guard pausedAt == nil else { return }
+        guard pendingSave == nil, pausedAt == nil else { return }
         pausedAt = now
     }
     
@@ -29,8 +38,14 @@ struct WorkoutSession: Codable {
     }
     
     mutating func resume(at now: Date = .now) {
-        guard let pausedAt else { return }
+        guard pendingSave == nil, let pausedAt else { return }
         totalPausedDuration += now.timeIntervalSince(pausedAt)
         self.pausedAt = nil
+    }
+
+    mutating func markPendingSave(calories: Int, at now: Date = .now) {
+        guard pendingSave == nil else { return }
+        pause(at: now)
+        pendingSave = PendingSave(duration: elapsed(at: now), calories: calories)
     }
 }
