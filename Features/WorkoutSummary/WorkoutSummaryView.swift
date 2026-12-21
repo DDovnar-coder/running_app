@@ -76,7 +76,6 @@ struct WorkoutSummaryView: View {
                         NoteField(ownThought: $viewModel.draft.ownThought, isNoteFocused: $isNoteFocused)
                         
                         Button(action: {
-                            viewModel.saveRating()
                             router.popHome()
                         }) {
                             Text("workoutSummaryView.save.workout")
