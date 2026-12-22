@@ -4,6 +4,7 @@ import Foundation
 @MainActor
 final class ProfileUserViewModel {
     private(set) var runs: [RunModel] = []
+    private(set) var loadError: Error?
     private(set) var userName: String = ""
 
     private let repository: RunRepository
@@ -40,7 +41,12 @@ final class ProfileUserViewModel {
     }
 
     func load() {
-        runs = (try? repository.fetchAll()) ?? []
+        do {
+            runs = try repository.fetchAll()
+            loadError = nil
+        } catch {
+            loadError = error
+        }
         userName = defaults.string(forKey: UserDefaultsKeys.userName) ?? ""
     }
 }

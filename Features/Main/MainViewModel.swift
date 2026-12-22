@@ -3,6 +3,7 @@ import SwiftUI
 @Observable
 final class MainViewModel {
     private(set) var runs: [RunModel] = []
+    private(set) var loadError: Error?
     var runToDelete: RunModel?
     
     private let repository: RunRepository
@@ -43,7 +44,12 @@ final class MainViewModel {
     }
     
     func loadRuns() {
-        runs = (try? repository.fetchAll()) ?? []
+        do {
+            runs = try repository.fetchAll()
+            loadError = nil
+        } catch {
+            loadError = error
+        }
     }
     
     func requestDelete(at offsets: IndexSet) {
