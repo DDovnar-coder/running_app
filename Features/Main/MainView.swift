@@ -11,16 +11,18 @@ struct MainView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            StatsSummaryCard(
-                count: viewModel.runs.count,
-                totalDuration: viewModel.totalDuration
-            )
-            
-            WeeklyStatsCardView(
-                totalRunsCount: viewModel.weeklyRunsCount,
-                totalDistanceString: viewModel.weeklyTotalDistanceString,
-                chartData: viewModel.chartData
-            )
+            if viewModel.loadError == nil || !viewModel.isEmpty {
+                StatsSummaryCard(
+                    count: viewModel.runs.count,
+                    totalDuration: viewModel.totalDuration
+                )
+
+                WeeklyStatsCardView(
+                    totalRunsCount: viewModel.weeklyRunsCount,
+                    totalDistanceString: viewModel.weeklyTotalDistanceString,
+                    chartData: viewModel.chartData
+                )
+            }
             
             Button(action: { showCountdown = true }) {
                 HStack(spacing: 5) {
@@ -40,13 +42,22 @@ struct MainView: View {
                 })
             }
             
-            if viewModel.isEmpty {
+            if viewModel.loadError != nil {
+                HistoryLoadErrorView(showsPreviousData: !viewModel.isEmpty) {
+                    viewModel.loadRuns()
+                }
+                .padding()
+                .background(Color.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            }
+
+            if viewModel.isEmpty && viewModel.loadError == nil {
                 Spacer()
                 Text("mainview.noHistory")
                     .font(.body)
                     .frame(maxWidth: .infinity)
                 Spacer()
-            } else {
+            } else if !viewModel.isEmpty {
                 VStack(alignment: .leading) {
                     Text("MainView.history")
                         .font(.headline)

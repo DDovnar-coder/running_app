@@ -20,21 +20,31 @@ struct ProfileUserView: View {
                 }
             }
 
-            Section {
-                ProfileProgressSummaryCard(
-                    runsCount: viewModel.totalRunsCount,
-                    distanceText: viewModel.totalDistanceText(unit: settings.distanceUnit),
-                    duration: viewModel.totalDuration
-                )
+            if viewModel.loadError != nil {
+                Section {
+                    HistoryLoadErrorView(showsPreviousData: !viewModel.runs.isEmpty) {
+                        viewModel.load()
+                    }
+                }
             }
 
-            Section {
-                ProfileWeeklyGoalCard(
-                    completed: viewModel.weeklyRunsCount,
-                    goal: settings.weeklyRunGoal,
-                    progress: viewModel.weeklyGoalProgress(goal: settings.weeklyRunGoal)
-                ) {
-                    isGoalSheetPresented = true
+            if viewModel.loadError == nil || !viewModel.runs.isEmpty {
+                Section {
+                    ProfileProgressSummaryCard(
+                        runsCount: viewModel.totalRunsCount,
+                        distanceText: viewModel.totalDistanceText(unit: settings.distanceUnit),
+                        duration: viewModel.totalDuration
+                    )
+                }
+
+                Section {
+                    ProfileWeeklyGoalCard(
+                        completed: viewModel.weeklyRunsCount,
+                        goal: settings.weeklyRunGoal,
+                        progress: viewModel.weeklyGoalProgress(goal: settings.weeklyRunGoal)
+                    ) {
+                        isGoalSheetPresented = true
+                    }
                 }
             }
 
