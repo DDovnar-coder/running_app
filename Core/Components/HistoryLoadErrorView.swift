@@ -5,7 +5,7 @@ struct HistoryLoadErrorView: View {
     let onRetry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .center, spacing: 8) {
             Label {
                 Text("history.loadError.title")
                     .font(.subheadline.weight(.semibold))

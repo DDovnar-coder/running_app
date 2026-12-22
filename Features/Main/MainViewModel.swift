@@ -4,6 +4,7 @@ import SwiftUI
 final class MainViewModel {
     private(set) var runs: [RunModel] = []
     private(set) var loadError: Error?
+    private(set) var deleteError: Error?
     var runToDelete: RunModel?
     
     private let repository: RunRepository
@@ -61,9 +62,11 @@ final class MainViewModel {
     func confirmDelete(_ run: RunModel) {
         do {
             try repository.delete(id: run.id)
+            runs.removeAll { $0.id == run.id }
+            deleteError = nil
             loadRuns()
         } catch {
-            print(error)
+            deleteError = error
         }
     }
 }

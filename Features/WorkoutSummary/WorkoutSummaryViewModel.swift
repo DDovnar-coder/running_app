@@ -4,6 +4,7 @@ import SwiftUI
 final class WorkoutSummaryViewModel {
     private(set) var run: RunModel?
     private(set) var isDeleted = false
+    private(set) var deleteError: Error?
     
     private let repository: RunRepository
     private let runID: UUID
@@ -54,9 +55,10 @@ final class WorkoutSummaryViewModel {
         do {
             try repository.delete(id: runID)
             isDeleted = true
+            deleteError = nil
             return true
         } catch {
-            print("delete failed:", error)
+            deleteError = error
             return false
         }
     }

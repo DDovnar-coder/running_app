@@ -3,6 +3,7 @@ import SwiftUI
 @Observable
 final class RunDetailViewModel {
     private(set) var run: RunModel?
+    private(set) var saveError: Error?
     private let runRepository: RunRepository
     private let runID: UUID
     
@@ -48,10 +49,11 @@ final class RunDetailViewModel {
                 comfort: draft.comfort,
                 note: draft.note,
                 chips: draft.selectedChipKeys)
-            fetchRun()
+            run = try runRepository.fetch(id: runID)
+            saveError = nil
             isEditing = false
         } catch {
-            print("Failed to save run: \(error)")
+            saveError = error
         }
     }
     
