@@ -62,4 +62,8 @@ final class WorkoutSummaryViewModel {
             return false
         }
     }
+
+    func dismissDeleteError() {
+        deleteError = nil
+    }
 }

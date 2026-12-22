@@ -57,6 +57,17 @@ struct RunDetailView: View {
         .onTapGesture { isNoteFocused = false }
         .padding()
         .background(Color.appBackground)
+        .alert(
+            "run.save.error.title",
+            isPresented: Binding(
+                get: { viewModel.saveError != nil },
+                set: { if !$0 { viewModel.dismissSaveError() } }
+            )
+        ) {
+            Button("common.ok", role: .cancel) {}
+        } message: {
+            Text("run.save.error.message")
+        }
         
         
         .task {

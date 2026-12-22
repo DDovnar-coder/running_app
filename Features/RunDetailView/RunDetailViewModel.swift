@@ -57,6 +57,10 @@ final class RunDetailViewModel {
         }
     }
     
+    func dismissSaveError() {
+        saveError = nil
+    }
+
     func fetchRun() {
         do {
             self.run = try runRepository.fetch(id: runID)

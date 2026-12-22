@@ -107,6 +107,17 @@ struct MainView: View {
         .background(Color.appBackground)
         .onAppear { viewModel.loadRuns() }
         .navigationTitle("mainview.main-title")
+        .alert(
+            "run.delete.error.title",
+            isPresented: Binding(
+                get: { viewModel.deleteError != nil },
+                set: { if !$0 { viewModel.dismissDeleteError() } }
+            )
+        ) {
+            Button("common.ok", role: .cancel) {}
+        } message: {
+            Text("run.delete.error.message")
+        }
     }
 }
 

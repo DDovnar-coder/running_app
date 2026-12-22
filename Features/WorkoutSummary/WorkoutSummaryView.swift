@@ -126,6 +126,17 @@ struct WorkoutSummaryView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear { viewModel.saveRating() }
         .task { viewModel.load() }
+        .alert(
+            "run.delete.error.title",
+            isPresented: Binding(
+                get: { viewModel.deleteError != nil },
+                set: { if !$0 { viewModel.dismissDeleteError() } }
+            )
+        ) {
+            Button("common.ok", role: .cancel) {}
+        } message: {
+            Text("run.delete.error.message")
+        }
     }
 }
 

@@ -69,4 +69,8 @@ final class MainViewModel {
             deleteError = error
         }
     }
+
+    func dismissDeleteError() {
+        deleteError = nil
+    }
 }
