@@ -1,8 +1,10 @@
 import SwiftUI
+import UIKit
 
 struct ProfileUserView: View {
     @Environment(AppRouter.self) private var router
     @Environment(AppSettings.self) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: ProfileUserViewModel
     @State private var isGoalSheetPresented = false
 
@@ -49,7 +51,9 @@ struct ProfileUserView: View {
             }
 
             Section("profileUser.section.settings") {
-                Picker(selection: $settings.theme) {
+                // Для сравнения без анимации используй исходную строку Picker:
+//                 Picker(selection: $settings.theme) {
+                Picker(selection: Binding(get: { settings.theme }, set: changeTheme)) {
                     ForEach(AppTheme.allCases) { theme in
                         Text(theme.title).tag(theme)
                     }
@@ -96,6 +100,32 @@ struct ProfileUserView: View {
         .sheet(isPresented: $isGoalSheetPresented) {
             ProfileWeeklyGoalSheet()
                 .presentationDetents([.height(260)])
+        }
+    }
+
+    private func changeTheme(_ theme: AppTheme) {
+        guard theme != settings.theme else { return }
+
+        guard !reduceMotion,
+              let window = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive })?.keyWindow,
+              let snapshot = window.snapshotView(afterScreenUpdates: false) else {
+            settings.theme = theme
+            return
+        }
+
+        snapshot.frame = window.bounds
+        snapshot.isUserInteractionEnabled = false
+        snapshot.accessibilityElementsHidden = true
+        window.addSubview(snapshot)
+        settings.theme = theme
+
+        // Let SwiftUI apply the preferred color scheme behind the snapshot.
+        UIView.animate(withDuration: 0.25, delay: 0.05, options: .curveEaseInOut) {
+            snapshot.alpha = 0
+        } completion: { _ in
+            snapshot.removeFromSuperview()
         }
     }
 }
