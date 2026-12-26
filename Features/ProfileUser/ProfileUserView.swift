@@ -51,8 +51,6 @@ struct ProfileUserView: View {
             }
 
             Section("profileUser.section.settings") {
-                // Для сравнения без анимации используй исходную строку Picker:
-//                 Picker(selection: $settings.theme) {
                 Picker(selection: Binding(get: { settings.theme }, set: changeTheme)) {
                     ForEach(AppTheme.allCases) { theme in
                         Text(theme.title).tag(theme)
@@ -121,7 +119,6 @@ struct ProfileUserView: View {
         window.addSubview(snapshot)
         settings.theme = theme
 
-        // Let SwiftUI apply the preferred color scheme behind the snapshot.
         UIView.animate(withDuration: 0.25, delay: 0.05, options: .curveEaseInOut) {
             snapshot.alpha = 0
         } completion: { _ in

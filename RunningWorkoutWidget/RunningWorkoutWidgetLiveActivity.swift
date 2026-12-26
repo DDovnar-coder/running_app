@@ -36,27 +36,15 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                     
                 }
                 
-                HStack {
-                    Button(intent: TogglePauseIntent()) {
-                        Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
-                            .font(.title2)
-                            .foregroundStyle(.blue)
-                            .frame(width: 44, height: 44)
-                            .background(Color.blue.opacity(0.15))
-                            .clipShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Button(intent: StopWorkoutIntent()) {
-                        Image(systemName: "stop.fill")
-                            .font(.title2)
-                            .foregroundStyle(.red)
-                            .frame(width: 44, height: 44)
-                            .background(Color.red.opacity(0.15))
-                            .clipShape(Circle())
-                    }
-                    .buttonStyle(.plain)
+                Button(intent: TogglePauseIntent()) {
+                    Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                        .font(.title2)
+                        .foregroundStyle(.blue)
+                        .frame(width: 44, height: 44)
+                        .background(Color.blue.opacity(0.15))
+                        .clipShape(Circle())
                 }
+                .buttonStyle(.plain)
             }
             .padding()
         } dynamicIsland: { context in
@@ -85,27 +73,15 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         VStack(alignment: .trailing, spacing: 8) {
                             Text("liveActivity.calories \(context.state.kcal)")
                             
-                            HStack(spacing: 8) {
-                                Button(intent: TogglePauseIntent()) {
-                                    Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
-                                        .font(.title3)
-                                        .frame(width: 44, height: 44)
-                                        .background(Color.blue.opacity(0.2))
-                                        .clipShape(Circle())
-                                        .contentTransition(.identity)
-                                }
-                                .buttonStyle(.plain)
-                                
-                                Button(intent: StopWorkoutIntent()) {
-                                    Image(systemName: "stop.fill")
-                                        .font(.title2)
-                                        .foregroundStyle(.red)
-                                        .frame(width: 44, height: 44)
-                                        .background(Color.red.opacity(0.15))
-                                        .clipShape(Circle())
-                                }
-                                .buttonStyle(.plain)
+                            Button(intent: TogglePauseIntent()) {
+                                Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                                    .font(.title3)
+                                    .frame(width: 44, height: 44)
+                                    .background(Color.blue.opacity(0.2))
+                                    .clipShape(Circle())
+                                    .contentTransition(.identity)
                             }
+                            .buttonStyle(.plain)
                         }
                         
                     }
