@@ -54,24 +54,27 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         .font(.title)
                         .padding(.leading, 8)
                 }
-                DynamicIslandExpandedRegion(.trailing) {
-                    WorkoutTimerText(state: context.state)
-                        .font(.title3)
-                        .foregroundStyle(.blue)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .multilineTextAlignment(.trailing)
-                        .padding(.trailing, 8)
-                }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack(alignment: .top) {
-                        Text("liveActivity.distance \(context.state.distance, specifier: "%.2f")")
-                            .bold()
-                        
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("liveActivity.distance \(context.state.distance, specifier: "%.2f")")
+                                .bold()
+
+                            WorkoutTimerText(state: context.state)
+                                .font(.title3)
+                                .foregroundStyle(.blue)
+                                .monospacedDigit()
+                                .lineLimit(1)
+
+                            Text("liveActivity.calories \(context.state.kcal)")
+                        }
+
                         Spacer()
                         
                         VStack(alignment: .trailing, spacing: 8) {
+                            // Preserve the pause button offset until its layout is updated.
                             Text("liveActivity.calories \(context.state.kcal)")
+                                .hidden()
                             
                             Button(intent: TogglePauseIntent()) {
                                 Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
