@@ -55,7 +55,7 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         .padding(.leading, 8)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(alignment: .top) {
+                    HStack {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("liveActivity.distance \(context.state.distance, specifier: "%.2f")")
                                 .bold()
@@ -70,23 +70,18 @@ struct RunningWorkoutWidgetLiveActivity: Widget {
                         }
 
                         Spacer()
-                        
-                        VStack(alignment: .trailing, spacing: 8) {
-                            // Preserve the pause button offset until its layout is updated.
-                            Text("liveActivity.calories \(context.state.kcal)")
-                                .hidden()
-                            
-                            Button(intent: TogglePauseIntent()) {
-                                Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
-                                    .font(.title3)
-                                    .frame(width: 44, height: 44)
-                                    .background(Color.blue.opacity(0.2))
-                                    .clipShape(Circle())
-                                    .contentTransition(.identity)
-                            }
-                            .buttonStyle(.plain)
+
+                        Button(intent: TogglePauseIntent()) {
+                            Image(systemName: context.state.frozenElapsed == nil ? "pause.fill" : "play.fill")
+                                .font(.title3)
+                                .frame(width: 67, height: 67)
+                                .background(Color.blue.opacity(0.2), in: Circle())
+                                .contentTransition(.identity)
+                                .contentShape(.interaction, Circle())
                         }
-                        
+                        .buttonStyle(.plain)
+                        // Center against the metrics and the runner icon in the leading region.
+                        .offset(y: -22)
                     }
                     .padding(.horizontal, 10)
                     
