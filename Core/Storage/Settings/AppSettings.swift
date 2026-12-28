@@ -46,6 +46,6 @@ final class AppSettings {
     }
     
     private static func clamp(_ value: Int) -> Int {
-        min(max(value, weeklyRunGoalRange.lowerBound), weeklyRunGoalRange.upperBound)
+        min(max(value, 0), weeklyRunGoalRange.upperBound)
     }
 }

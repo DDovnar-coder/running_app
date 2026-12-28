@@ -14,21 +14,28 @@ struct ProfileWeeklyGoalCard: View {
                     .foregroundStyle(.tint)
                 
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("profileUser.goal.title")
+                    if goal == 0 {
+                        Text("profileUser.goal.unset")
+                            .font(.subheadline)
                             .foregroundStyle(.primary)
-                        Spacer()
-                        Text("\(completed) / \(goal)")
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                            .animation(.snappy(duration: 0.35), value: "\(completed)-\(goal)")
+                    } else {
+                        HStack {
+                            Text("profileUser.goal.title")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text("\(completed) / \(goal)")
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .contentTransition(.numericText())
+                                .animation(.snappy(duration: 0.35), value: "\(completed)-\(goal)")
+                        }
+                        .font(.subheadline)
+
+                        ProgressView(value: progress)
+                            .animation(.snappy(duration: 0.35), value: progress)
                     }
-                    .font(.subheadline)
-                    
-                    ProgressView(value: progress)
-                        .animation(.snappy(duration: 0.35), value: progress)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))

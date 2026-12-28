@@ -38,7 +38,9 @@ struct ProfileUserView: View {
                         duration: viewModel.totalDuration
                     )
                 }
+            }
 
+            if settings.weeklyRunGoal == 0 || viewModel.loadError == nil || !viewModel.runs.isEmpty {
                 Section {
                     ProfileWeeklyGoalCard(
                         completed: viewModel.weeklyRunsCount,

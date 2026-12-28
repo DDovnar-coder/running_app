@@ -934,7 +934,7 @@
       }
     },
     "profileUser.goal.done" : {
-      "comment" : "Button that closes the weekly goal editing sheet.",
+      "comment" : "Button that closes the weekly goal sheet and confirms the suggested goal if no goal is set.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -997,6 +997,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Моя цель на неделю"
+          }
+        }
+      }
+    },
+    "profileUser.goal.unset" : {
+      "comment" : "Title of the profile card when no weekly goal is set.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal not set"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель не задана"
           }
         }
       }
