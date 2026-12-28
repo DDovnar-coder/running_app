@@ -3,7 +3,9 @@ import SwiftUI
 struct MainView: View {
     @State private var viewModel: MainViewModel
     @State private var showCountdown = false
+    @State private var isGoalSheetPresented = false
     @Environment(AppRouter.self) private var router
+    @Environment(AppSettings.self) private var settings
     
     init(viewModel: MainViewModel) {
         self.viewModel = viewModel
@@ -22,6 +24,17 @@ struct MainView: View {
                     totalDistanceString: viewModel.weeklyTotalDistanceString,
                     chartData: viewModel.chartData
                 )
+            }
+
+            if settings.weeklyRunGoal == 0 {
+                Button {
+                    isGoalSheetPresented = true
+                } label: {
+                    Label("mainview.goal.prompt", systemImage: "target")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
             }
             
             Button(action: { showCountdown = true }) {
@@ -107,6 +120,10 @@ struct MainView: View {
         .background(Color.appBackground)
         .onAppear { viewModel.loadRuns() }
         .navigationTitle("mainview.main-title")
+        .sheet(isPresented: $isGoalSheetPresented) {
+            ProfileWeeklyGoalSheet()
+                .presentationDetents([.height(260)])
+        }
         .alert(
             "run.delete.error.title",
             isPresented: Binding(
