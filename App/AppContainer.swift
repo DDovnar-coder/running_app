@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 @MainActor
 final class AppContainer {
@@ -9,20 +9,11 @@ final class AppContainer {
     private let healthStore: HealthService
     private let workoutService: WorkoutService
     
-    let router: AppRouter
-    let flow: AppFlow
-    let settings: AppSettings
-    
-    let defaults = UserDefaults.standard
-    
-    init(runRepository: RunRepository) {
+    init(runRepository: RunRepository, defaults: UserDefaults) {
         self.runRepository = runRepository
         self.liveActivityManager = LiveActivityManager()
         self.userDefaults = defaults
         self.workoutStore = WorkoutSessionStore(defaults: defaults)
-        self.router = AppRouter()
-        self.flow = AppFlow(defaults: defaults)
-        self.settings = AppSettings(defaults: defaults)
         self.healthStore = HealthKitService()
         self.workoutService = WorkoutService(
             store: workoutStore,

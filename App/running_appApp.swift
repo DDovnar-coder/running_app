@@ -3,16 +3,20 @@ import SwiftUI
 @main
 struct running_appApp: App {
     private let container: AppContainer
-    
+
     @State private var router: AppRouter
-    
+    @State private var flow: AppFlow
+    @State private var settings: AppSettings
+
     init() {
-        let container = AppContainer(
-            runRepository: GRDBRunRepository(database: .shared)
+        let defaults = UserDefaults.standard
+        container = AppContainer(
+            runRepository: GRDBRunRepository(database: .shared),
+            defaults: defaults
         )
-        
-        self.container = container
-        _router = State(initialValue: container.router)
+        _router = State(initialValue: AppRouter())
+        _flow = State(initialValue: AppFlow(defaults: defaults))
+        _settings = State(initialValue: AppSettings(defaults: defaults))
     }
     
     var body: some Scene {
@@ -20,7 +24,7 @@ struct running_appApp: App {
             AppRootView(container: container)
         }
         .environment(router)
-        .environment(container.flow)
-        .environment(container.settings)
+        .environment(flow)
+        .environment(settings)
     }
 }
