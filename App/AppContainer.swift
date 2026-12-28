@@ -10,6 +10,7 @@ final class AppContainer {
     private let workoutService: WorkoutService
     
     let router: AppRouter
+    let flow: AppFlow
     let settings: AppSettings
     
     let defaults = UserDefaults.standard
@@ -19,7 +20,8 @@ final class AppContainer {
         self.liveActivityManager = LiveActivityManager()
         self.userDefaults = defaults
         self.workoutStore = WorkoutSessionStore(defaults: defaults)
-        self.router = AppRouter(defaults: defaults)
+        self.router = AppRouter()
+        self.flow = AppFlow(defaults: defaults)
         self.settings = AppSettings(defaults: defaults)
         self.healthStore = HealthKitService()
         self.workoutService = WorkoutService(
@@ -60,7 +62,7 @@ final class AppContainer {
     
     
     func openActiveWorkoutIfNeeded() {
-        guard router.phase == .main,
+        guard flow.phase == .main,
               router.homePath.isEmpty,
               workoutStore.hasStoredSession else { return }
         router.pushHome(.workout)

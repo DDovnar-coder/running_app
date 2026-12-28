@@ -13,6 +13,7 @@ struct DataInputView: View {
     @State private var viewModel: DataInputViewModel
     @FocusState private var focusedField: Field?
     @Environment(AppRouter.self) var router
+    @Environment(AppFlow.self) private var flow
     
     init(viewModel: DataInputViewModel) {
         self.viewModel = viewModel
@@ -69,7 +70,7 @@ struct DataInputView: View {
             Button {
                 if viewModel.save() {
                     switch viewModel.mode {
-                    case .onboarding: router.completeProfile()
+                    case .onboarding: flow.completeProfile()
                     case .edit: router.popProfile()
                     }
                 }

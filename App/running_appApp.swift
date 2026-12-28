@@ -1,11 +1,5 @@
 import SwiftUI
 
-enum AppPhase: String, Hashable {
-    case welcome
-    case profileSetup
-    case main
-}
-
 @main
 struct running_appApp: App {
     private let container: AppContainer
@@ -26,7 +20,7 @@ struct running_appApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                switch router.phase {
+                switch container.flow.phase {
                 case .welcome:
                     WelcomeView()
                 case .profileSetup:
@@ -48,6 +42,7 @@ struct running_appApp: App {
             }
         }
         .environment(router)
+        .environment(container.flow)
         .environment(container.settings)
     }
 }

@@ -26,33 +26,6 @@ final class AppRouter {
     var homePath = NavigationPath()
     var profilePath = NavigationPath()
 
-    var phase: AppPhase {
-        didSet {
-            defaults.set(phase.rawValue, forKey: UserDefaultsKeys.appPhase)
-        }
-    }
-
-    private let defaults: UserDefaults
-
-    init(defaults: UserDefaults) {
-        self.defaults = defaults
-
-        if let raw = defaults.string(forKey: UserDefaultsKeys.appPhase),
-           let saved = AppPhase(rawValue: raw) {
-            phase = saved
-        } else {
-            phase = .welcome
-        }
-    }
-
-    func completeWelcome() {
-        phase = .profileSetup
-    }
-
-    func completeProfile() {
-        phase = .main
-    }
-
     func pushHome(_ route: HomeRoute) {
         selectedTab = .home
         homePath.append(route)

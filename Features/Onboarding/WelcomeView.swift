@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @Environment(AppRouter.self) private var router
+    @Environment(AppFlow.self) private var flow
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -28,7 +28,7 @@ struct WelcomeView: View {
             Spacer()
             
             Button(action: {
-                router.completeWelcome()
+                flow.completeWelcome()
             }) {
                 Text("welcome.continue")
                     .frame(maxWidth: .infinity)
