@@ -6,8 +6,6 @@ struct running_appApp: App {
     
     @State private var router: AppRouter
     
-    @Environment(\.scenePhase) private var scenePhase
-    
     init() {
         let container = AppContainer(
             runRepository: GRDBRunRepository(database: .shared)
@@ -19,27 +17,7 @@ struct running_appApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                switch container.flow.phase {
-                case .welcome:
-                    WelcomeView()
-                case .profileSetup:
-                    NavigationStack {
-                        DataInputView(viewModel: container.makeDataInputViewModel(mode: .onboarding))
-                    }
-                case .main:
-                    MainTabView(container: container)
-                }
-            }
-            .preferredColorScheme(container.settings.theme.colorScheme)
-            .task {
-                container.openActiveWorkoutIfNeeded()
-            }
-            .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active {
-                    container.openActiveWorkoutIfNeeded()
-                }
-            }
+            AppRootView(container: container)
         }
         .environment(router)
         .environment(container.flow)

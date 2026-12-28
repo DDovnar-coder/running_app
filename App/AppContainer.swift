@@ -31,6 +31,10 @@ final class AppContainer {
         )
     }
     
+    var hasStoredWorkoutSession: Bool {
+        workoutStore.hasStoredSession
+    }
+
     func makeMainViewModel() -> MainViewModel {
         MainViewModel(repository: runRepository)
     }
@@ -58,13 +62,5 @@ final class AppContainer {
     
     func makeRunDetailViewModel(runID: UUID) -> RunDetailViewModel {
         RunDetailViewModel(runRepository: runRepository, runID: runID)
-    }
-    
-    
-    func openActiveWorkoutIfNeeded() {
-        guard flow.phase == .main,
-              router.homePath.isEmpty,
-              workoutStore.hasStoredSession else { return }
-        router.pushHome(.workout)
     }
 }
