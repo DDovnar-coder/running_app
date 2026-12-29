@@ -39,9 +39,34 @@ struct AppDatabase {
                 t.add(column: "chips", .text)
             }
         }
-        
-        
-        
+        migrator.registerMigration("v4_repairRunUUIDs") { db in
+            let rows = try Row.fetchAll(db, sql: "SELECT id, uuid FROM run ORDER BY id")
+            // Reserve every valid ID before generating replacements, including IDs
+            // stored as text. GRDB writes and queries UUIDs as 16-byte blobs.
+            var reserved = Set(rows.compactMap { UUID.fromDatabaseValue($0["uuid"]) })
+            var assigned = Set<UUID>()
+
+            for row in rows {
+                let id: Int64 = row["id"]
+                let original = UUID.fromDatabaseValue(row["uuid"])
+                let uuid: UUID
+                if let original, assigned.insert(original).inserted {
+                    // For duplicates, keep the ID on the oldest primary key.
+                    uuid = original
+                } else {
+                    var replacement = UUID()
+                    while !reserved.insert(replacement).inserted {
+                        replacement = UUID()
+                    }
+                    assigned.insert(replacement)
+                    uuid = replacement
+                }
+                try db.execute(sql: "UPDATE run SET uuid = ? WHERE id = ?", arguments: [uuid, id])
+            }
+
+            try db.create(index: "run_uuid_unique", on: "run", columns: ["uuid"], unique: true)
+        }
+
         return migrator
     }
 }
